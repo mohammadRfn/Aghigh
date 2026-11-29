@@ -10,5 +10,6 @@ final readonly class ProductPrice
         public int $price_minor,
         public string $currency,
         public bool $active,
+        public ?string $name = null,
     ) {}
 }

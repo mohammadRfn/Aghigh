@@ -26,8 +26,8 @@ final class DatabasePricing implements ProductPricing
             return [];
         }
         $prices = [];
-        foreach (DB::table('products')->whereIn('id', array_unique($ids))->get(['id', 'price_minor', 'currency', 'status']) as $product) {
-            $prices[(string) $product->id] = new ProductPrice((int) $product->price_minor, (string) $product->currency, $product->status === 'active');
+        foreach (DB::table('products')->whereIn('id', array_unique($ids))->get(['id', 'name', 'price_minor', 'currency', 'status']) as $product) {
+            $prices[(string) $product->id] = new ProductPrice((int) $product->price_minor, (string) $product->currency, $product->status === 'active', (string) $product->name);
         }
 
         return $prices;

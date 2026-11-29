@@ -144,7 +144,7 @@ final class PlaceOrder
      * Server-side prices from the ProductPricing contract; the client never supplies money.
      *
      * @param  list<array{product_id: string, quantity: int}>  $items
-     * @return array{0: list<array{product_id: string, quantity: int, unit_price_minor: int, currency: string, line_total_minor: int}>, 1: int, 2: string}
+     * @return array{0: list<array{product_id: string, quantity: int, unit_price_minor: int, currency: string, line_total_minor: int, product_name: string|null}>, 1: int, 2: string}
      */
     private function price(array $items): array
     {
@@ -175,7 +175,7 @@ final class PlaceOrder
             }
             $lineTotal = $price->price_minor * $item['quantity'];
             $total += $lineTotal;
-            $lines[] = ['product_id' => $productId, 'quantity' => $item['quantity'], 'unit_price_minor' => $price->price_minor, 'currency' => $price->currency, 'line_total_minor' => $lineTotal];
+            $lines[] = ['product_id' => $productId, 'quantity' => $item['quantity'], 'unit_price_minor' => $price->price_minor, 'currency' => $price->currency, 'line_total_minor' => $lineTotal, 'product_name' => $price->name];
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
