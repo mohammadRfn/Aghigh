@@ -181,3 +181,29 @@ jobs:
           cp .env.pgbackrest.example .env.pgbackrest
           docker compose version
           ENV_FILE=.env.production PGBACKREST_ENV_FILE=.env.pgbackrest PROJECT_DIR=. SHARED_DIR=./.prod-shared scripts/deploy/verify-compose.sh
+
+  # Task 12: README.md (Results, Test environment, Measurement debt) and the table in docs/limitations.md are generated
+  # from docs/benchmarks/ by scripts/bench-report.php. A hand edit or a stale regeneration fails here, and so does a
+  # `make <target>` in the docs that the Makefile lacks or a Mermaid diagram that does not render.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring
+          coverage: none
+      - name: Regenerate the generated sections (make bench-report)
+        run: make bench-report PHP_CLI=php
+      - name: The committed README must equal the generated one
+        run: |
+          if ! git diff --exit-code -- README.md docs/limitations.md; then
+            echo "::error::README.md or docs/limitations.md differs from make bench-report. Run it and commit the result; never edit the generated sections by hand."
+            exit 1
+          fi
+      - name: Every make target mentioned in README and docs exists
+        run: make docs-make-targets PHP_CLI=php
+      - name: Mermaid diagrams render (mermaid-cli)
+        run: make docs-mermaid

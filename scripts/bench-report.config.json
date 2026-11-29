@@ -1,0 +1,339 @@
+{
+  "_readme": [
+    "Task 12: input of scripts/bench-report.php besides the result files. Everything here is presentation (titles, which",
+    "rows to show, links) or a value the AUTHOR stated by hand (environment.user_stated, printed with the source",
+    "`user-stated`). Never type a measurement here: measured values are read from docs/benchmarks/*.json at render time.",
+    "Paths in adrs/docs/tests must exist (bench-report exits 2 otherwise), so a rename cannot leave a dead link.",
+    "Every `make ...` command here ends up in README.md and is checked against the Makefile by make docs-make-targets.",
+    "Row paths use the field names of loadtests/results/SCHEMA.md (schema_version 1). agg: stats = median (min-max),",
+    "per_run = every run in run order. fmt: ms, rps, pct, int, s, mib, mibh, gib, cpu, raw."
+  ],
+  "benchmarks_dir": "docs/benchmarks",
+  "min_runs": 3,
+  "outputs": {
+    "README.md": ["results", "environment", "debt"],
+    "docs/limitations.md": ["limitations"]
+  },
+  "series_order": ["order-flood", "catalog", "metrics-overhead", "websocket-chat", "auth-abuse", "spike", "soak"],
+  "observability_services": [
+    "prometheus", "grafana", "loki", "alloy", "cadvisor", "node-exporter", "postgres-exporter", "pgbouncer-exporter",
+    "redis-exporter-queue", "redis-exporter-cache", "glitchtip", "glitchtip-worker", "glitchtip-migrate"
+  ],
+  "pairs": [
+    {
+      "title": "Race conditions: one low-stock product, three stock strategies",
+      "scenario": "order-flood",
+      "variants": ["naive", "locking", "atomic"],
+      "command": "make k6-order-flood STRATEGY=all",
+      "text": "Many users race for the last units of one product. `naive` is the unsafe read-then-write strategy kept to show the race: it is **supposed** to oversell (`invariants.verdict.expected_violations=true`), so its `verdict.passed` means \"it oversold as expected\". `locking` and `atomic` are the two safe strategies (`STOCK_STRATEGY`). Correctness is the result here; latency is secondary.",
+      "params": ["users", "stock", "replay_pct", "gate_ms"],
+      "rows": [
+        {"label": "Stock of the flooded product", "path": "metrics.derived.stock", "agg": "per_run", "fmt": "int"},
+        {"label": "Keys that ended in an order (k6)", "path": "metrics.derived.keys_created", "agg": "per_run", "fmt": "int"},
+        {"label": "Units reserved or sold for the flooded product", "path": "invariants.stock.units_reserved_or_sold", "agg": "per_run", "fmt": "int"},
+        {"label": "Violations found by orders:verify-invariants", "path": "invariants.orders.violation_count", "agg": "per_run", "fmt": "int"},
+        {"label": "Units reserved or sold beyond the initial stock", "path": "invariants.stock.units_beyond_initial_stock", "agg": "per_run", "fmt": "int"},
+        {"label": "Users with more than one order", "path": "invariants.stock.users_with_more_than_one_order", "agg": "per_run", "fmt": "int"},
+        {"label": "HTTP p95, main phase (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"},
+        {"label": "Requests per second", "path": "metrics.rps", "agg": "stats", "fmt": "rps"}
+      ]
+    },
+    {
+      "title": "N+1 and indexing: catalog listing, naive vs optimized",
+      "scenario": "catalog",
+      "variants": ["naive", "optimized-cold", "optimized-warm"],
+      "command": "make k6-catalog",
+      "text": "The same request mix (same query set and page depth) against the naive benchmark endpoint and the optimized endpoint with a cold and a warm application cache, run back to back.",
+      "params": ["endpoint", "catalog_products", "rate_per_second", "duration_seconds", "per_page", "page_depth", "query_count", "max_vus"],
+      "compare": ["naive", "optimized-cold"],
+      "rows": [
+        {"label": "HTTP p50 (ms)", "path": "metrics.p50", "agg": "stats", "fmt": "ms"},
+        {"label": "HTTP p95 (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"},
+        {"label": "HTTP p99 (ms)", "path": "metrics.p99", "agg": "stats", "fmt": "ms"},
+        {"label": "Requests per second", "path": "metrics.rps", "agg": "stats", "fmt": "rps"},
+        {"label": "Error rate", "path": "metrics.error_rate", "agg": "stats", "fmt": "pct"},
+        {"label": "Iterations k6 could not start", "path": "metrics.iterations.dropped", "agg": "per_run", "fmt": "int"}
+      ],
+      "ratios": [
+        {"label": "Median p95, naive ÷ optimized-cold", "path": "metrics.p95", "numerator": "naive", "denominator": "optimized-cold"},
+        {"label": "Median p95, naive ÷ optimized-warm", "path": "metrics.p95", "numerator": "naive", "denominator": "optimized-warm"}
+      ],
+      "notes": [
+        "At this load the naive endpoint saturates the VU cap, so its rps stays below the configured arrival rate (note of the naive variant in `loadtests/config/thresholds.json`)."
+      ],
+      "todo": [
+        {
+          "what": "query plans before and after the query indexes, `EXPLAIN (ANALYZE, BUFFERS)` on the 100k-product dataset (the index migration is rolled back between the two runs; procedure in `docs/performance-notes.md`)",
+          "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=before", "make explain-catalog LABEL=after"]
+        }
+      ]
+    },
+    {
+      "title": "Metrics cost: application metrics off vs on",
+      "scenario": "metrics-overhead",
+      "variants": ["metrics-off", "metrics-on"],
+      "command": "make k6-metrics-overhead",
+      "text": "The same mixed load with `METRICS_ENABLED=false` and `METRICS_ENABLED=true` (Redis-backed counters on a dedicated db, ADR 0010).",
+      "params": ["rate_per_second", "duration_seconds", "warmup_seconds", "order_pct", "users"],
+      "compare": ["metrics-off", "metrics-on"],
+      "rows": [
+        {"label": "HTTP p50 (ms)", "path": "metrics.p50", "agg": "stats", "fmt": "ms"},
+        {"label": "HTTP p95 (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"},
+        {"label": "HTTP p99 (ms)", "path": "metrics.p99", "agg": "stats", "fmt": "ms"},
+        {"label": "Requests per second", "path": "metrics.rps", "agg": "stats", "fmt": "rps"},
+        {"label": "Exported metric series", "path": "invariants.app_metrics.aghigh_metrics_series", "agg": "per_run", "fmt": "int"},
+        {"label": "Memory of the metrics Redis db (bytes)", "path": "invariants.app_metrics.metrics_redis_memory_bytes", "agg": "per_run", "fmt": "int"}
+      ],
+      "todo": [
+        {
+          "what": "cost of tracing (`traces-on` compared with `obs-up`, not with `metrics-on`); it needs the observability stack up, so it is recorded only informally so far (`docs/observability.md`)",
+          "commands": ["make obs-up", "make k6-metrics-overhead METRICS=traces-on"]
+        }
+      ]
+    },
+    {
+      "title": "Reconnect storm: back-off with jitter vs immediate reconnect",
+      "scenario": "websocket-chat",
+      "variants": ["reconnect-jitter-r1", "reconnect-immediate-r1"],
+      "command": "make k6-websocket-chat MODE=reconnect",
+      "text": "Reverb is restarted under 500 open sockets; the clients reconnect either at once or with `random(0, min(30 s, 1 s × 2^attempt))` (`docs/chat-protocol.md`).",
+      "params": ["sockets", "trigger", "storm_at_seconds", "observe_seconds", "backoff_base_ms", "backoff_cap_ms"],
+      "compare": ["reconnect-jitter-r1", "reconnect-immediate-r1"],
+      "rows": [
+        {"label": "Peak reconnect attempts per second", "path": "metrics.derived.peak_attempts_per_second", "agg": "stats", "fmt": "int"},
+        {"label": "Reconnect attempts", "path": "metrics.derived.reconnect_attempts", "agg": "stats", "fmt": "int"},
+        {"label": "Failed reconnect attempts", "path": "metrics.derived.reconnect_failed_attempts", "agg": "stats", "fmt": "int"},
+        {"label": "Time to recover, p50 (ms)", "path": "metrics.derived.recover_p50_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Time to recover, p95 (ms)", "path": "metrics.derived.recover_p95_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Sockets that never recovered", "path": "metrics.derived.unrecovered_rate", "agg": "per_run", "fmt": "pct"}
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "title": "Spike: a 10x jump, recovery and queue drain",
+      "scenario": "spike",
+      "variant": "default",
+      "command": "make k6-spike",
+      "params": ["base_rate_per_second", "spike_factor", "peak_rate_per_second", "spike_seconds", "recovery_seconds", "users"],
+      "rows": [
+        {"label": "HTTP p95, main phase (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"},
+        {"label": "p95 of the worst spike window (ms)", "path": "metrics.derived.spike_peak_window_p95_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Seconds until p95 is back under the budget", "path": "metrics.derived.seconds_back_under_p95_budget", "agg": "per_run", "fmt": "s"},
+        {"label": "p95 budget used for that (ms)", "path": "metrics.derived.p95_budget_ms", "agg": "per_run", "fmt": "int"},
+        {"label": "Queue drain time after k6 ended (s)", "path": "invariants.queues.elapsed_seconds", "agg": "per_run", "fmt": "s"},
+        {"label": "Failed jobs", "path": "invariants.queues.failed_jobs", "agg": "per_run", "fmt": "int"},
+        {"label": "PgBouncer clients waiting, peak", "path": "invariants.resources.pgbouncer.cl_waiting.peak", "agg": "per_run", "fmt": "int"},
+        {"label": "Postgres connections, peak", "path": "invariants.resources.postgres.connections.peak", "agg": "per_run", "fmt": "int"}
+      ],
+      "notes": [
+        "Failed jobs: the cause was not classified in these runs. One informal run (not recorded) had only `ChargePayment` declines; the fake gateway declines and times out by design (see [`docs/limitations.md`](docs/limitations.md))."
+      ]
+    },
+    {
+      "title": "Soak: moderate load with resource sampling",
+      "scenario": "soak",
+      "variant": "default",
+      "command": "make k6-soak",
+      "params": ["rate_per_second", "duration_seconds", "warmup_seconds", "users"],
+      "rows": [
+        {"label": "Run length (s)", "path": "run.duration_seconds", "agg": "per_run", "fmt": "s"},
+        {"label": "HTTP p95, main phase (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"},
+        {"label": "Failed jobs", "path": "invariants.queues.failed_jobs", "agg": "per_run", "fmt": "int"},
+        {"label": "redis-queue used_memory, peak (MiB)", "path": "invariants.resources.redis.queue_used_memory_bytes.peak", "agg": "per_run", "fmt": "mib"},
+        {"label": "redis-queue used_memory, slope (MiB/h)", "path": "invariants.resources.redis.queue_used_memory_bytes.slope_per_hour", "agg": "per_run", "fmt": "mibh"},
+        {"label": "app container memory, slope (MiB/h)", "path": "invariants.resources.containers.aghigh-app-1.mem_bytes.slope_per_hour", "agg": "per_run", "fmt": "mibh"},
+        {"label": "horizon container memory, peak (MiB)", "path": "invariants.resources.containers.aghigh-horizon-1.mem_bytes.peak", "agg": "per_run", "fmt": "mib"}
+      ],
+      "notes": [
+        "A slope over about 31 minutes is a weak leak signal; the sign of the app slope changes between runs (`docs/benchmarks/capacity-handoff.md`, rows 3 and 12)."
+      ],
+      "todo": [
+        {
+          "what": "an official 2-hour soak series (only one informal 2-hour run exists, `docs/benchmarks/experiments/soak-2h/`)",
+          "commands": ["make k6-soak DURATION=2h"]
+        }
+      ]
+    },
+    {
+      "title": "WebSocket fan-out: delivery latency, one Reverb replica",
+      "scenario": "websocket-chat",
+      "variant": "fanout-r1",
+      "command": "make k6-websocket-chat MODE=fanout",
+      "params": ["conversations", "sockets_per_conversation", "messages_per_conversation", "message_interval_ms"],
+      "rows": [
+        {"label": "Delivery p50 (ms)", "path": "metrics.derived.delivery_p50_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Delivery p95 (ms)", "path": "metrics.derived.delivery_p95_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Delivery p99 (ms)", "path": "metrics.derived.delivery_p99_ms", "agg": "stats", "fmt": "ms"},
+        {"label": "Deliveries", "path": "metrics.derived.deliveries", "agg": "per_run", "fmt": "int"},
+        {"label": "Missed deliveries", "path": "metrics.derived.delivery_missed_rate", "agg": "per_run", "fmt": "pct"},
+        {"label": "Send (HTTP POST) p95 (ms)", "path": "metrics.p95", "agg": "stats", "fmt": "ms"}
+      ],
+      "todo": [
+        {"what": "delivery latency across two replicas (Redis pub/sub hop)", "commands": ["make k6-websocket-chat MODE=fanout REVERB_SCALE=2"]}
+      ]
+    },
+    {
+      "title": "WebSocket connection ceiling, one Reverb replica (approximate)",
+      "scenario": "websocket-chat",
+      "variant": "ceiling-r1",
+      "command": "make k6-websocket-chat MODE=ceiling",
+      "params": ["vus", "conns_per_vu", "target_connections", "step_ms", "hold_seconds"],
+      "rows": [
+        {"label": "First failed handshake at (sockets)", "path": "metrics.derived.ceiling_approx_connections", "agg": "stats", "fmt": "int"},
+        {"label": "Sockets established", "path": "metrics.derived.connections_established", "agg": "stats", "fmt": "int"},
+        {"label": "Failed handshakes", "path": "metrics.derived.handshake_failures", "agg": "stats", "fmt": "int"},
+        {"label": "Marked approximate", "path": "metrics.derived.ceiling_is_approximate", "agg": "per_run", "fmt": "raw"}
+      ],
+      "notes": [
+        "Approximate by construction: the ramp position of the first failed handshake, seen from one k6 process through Traefik, with the fd limits of k6, Traefik and Reverb all in play (`docs/chat-protocol.md`)."
+      ],
+      "todo": [
+        {"what": "the same with two replicas (record the observed split, do not assume it is even)", "commands": ["make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500"]}
+      ]
+    }
+  ],
+  "topics_without_pair": [
+    {
+      "title": "Rate limiting (no benchmark pair)",
+      "why": "Limits are configuration (`config/rate-limits.php`), not measurements, and there is no limiter-off variant worth comparing with. The load test shows behaviour instead: the first 429 arrives at the configured limit, a spoofed `X-Forwarded-For` is ignored and a legitimate user on another IP can still log in.",
+      "adrs": ["docs/adr/0008-sliding-log-in-lua.md"],
+      "docs": ["docs/rate-limiting.md"],
+      "tests": [
+        "tests/Concurrency/SlidingWindowLimiterTest.php",
+        "tests/Concurrency/ConcurrencyCapRedisTest.php",
+        "Modules/Shared/tests/Feature/RateLimitResponseTest.php",
+        "Modules/Shared/tests/Feature/RateLimitFailModeTest.php",
+        "Modules/Ordering/tests/Feature/OrderRateLimitTest.php",
+        "tests/Arch/RateLimitingBoundaryTest.php"
+      ],
+      "test_commands": ["make test", "make test-int"],
+      "evidence": {
+        "title": "Recorded behaviour under load: credential stuffing with the limits at their configured values",
+        "scenario": "auth-abuse",
+        "variant": "default",
+        "command": "make k6-auth-abuse",
+        "params": ["login_limit_per_minute", "lockout_attempts", "stuffing_emails", "stuffing_passwords"],
+        "rows": [
+          {"label": "Configured limit", "path": "metrics.derived.configured_limit", "agg": "per_run", "fmt": "int"},
+          {"label": "First 429 at attempt (earliest)", "path": "metrics.derived.first_429_at_attempt_min", "agg": "per_run", "fmt": "int"},
+          {"label": "First 429 at attempt (latest)", "path": "metrics.derived.first_429_at_attempt_max", "agg": "per_run", "fmt": "int"},
+          {"label": "Stuffing attempts that logged in", "path": "metrics.derived.stuffing_logged_in", "agg": "per_run", "fmt": "int"},
+          {"label": "Spoofed X-Forwarded-For trusted", "path": "metrics.counters.lt_auth_xff_trusted", "agg": "per_run", "fmt": "int"},
+          {"label": "Legitimate login from another IP succeeded", "path": "invariants.auth.legit_login_other_ip.ok", "agg": "per_run", "fmt": "raw"},
+          {"label": "Server errors", "path": "metrics.derived.server_errors", "agg": "per_run", "fmt": "int"}
+        ]
+      }
+    },
+    {
+      "title": "Idempotency (no benchmark pair)",
+      "why": "A correctness property: a replayed `Idempotency-Key` must get the original answer and never a second order. Every order-flood run replays a share of its keys, so the evidence is inside the official order-flood series; a run without idempotency would only measure a bug.",
+      "adrs": ["docs/adr/0007-order-saga.md"],
+      "tests": [
+        "Modules/Ordering/tests/Feature/IdempotencyCacheTest.php",
+        "Modules/Ordering/tests/Feature/IdempotencyCacheFailureTest.php",
+        "Modules/Ordering/tests/Concurrency/HttpRacesTest.php"
+      ],
+      "test_commands": ["make test", "make test-int"],
+      "evidence": {
+        "title": "Replays inside the official order-flood series",
+        "scenario": "order-flood",
+        "variants": ["locking", "atomic"],
+        "command": "make k6-order-flood STRATEGY=atomic",
+        "params": ["replay_pct"],
+        "rows": [
+          {"label": "Replays sent", "path": "metrics.derived.replays_sent", "agg": "per_run", "fmt": "int"},
+          {"label": "Replays answered with the original response", "path": "metrics.derived.replays_answered_with_original", "agg": "per_run", "fmt": "int"},
+          {"label": "Replay mismatches (must be 0)", "path": "metrics.derived.replay_mismatches", "agg": "per_run", "fmt": "int"},
+          {"label": "Orders created twice (must be 0)", "path": "metrics.counters.lt_orders_double_created", "agg": "per_run", "fmt": "int"},
+          {"label": "Users with more than one order (must be 0)", "path": "invariants.stock.users_with_more_than_one_order", "agg": "per_run", "fmt": "int"}
+        ]
+      }
+    },
+    {
+      "title": "Token reuse detection (no benchmark)",
+      "why": "A correctness property with nothing to measure under load (`docs/benchmarks/README.md`): reuse of a rotated refresh token is detected and handled as described in ADR 0003. It is proven by functional tests, the concurrency one with real parallel processes; no number is presented for it.",
+      "adrs": ["docs/adr/0003-identity-jwt-refresh.md"],
+      "docs": ["docs/api-identity.md"],
+      "tests": [
+        "Modules/Identity/tests/Concurrency/RefreshRotationTest.php",
+        "Modules/Identity/tests/Feature/TokenAttacksTest.php"
+      ],
+      "test_commands": ["make test", "make test-int"]
+    }
+  ],
+  "environment": {
+    "user_stated": [
+      {"item": "Machine", "value": "Lenovo Legion 5 (laptop)"},
+      {"item": "Host operating system", "value": "Windows 11, Docker inside WSL2"},
+      {"item": "CPU", "value": "6 cores / 12 threads"},
+      {"item": "CPU model", "value": "TODO(fill)"},
+      {"item": "Memory available to WSL2", "value": "about 7.7 GB"}
+    ],
+    "recorded": [
+      {"item": "CPU model as reported inside WSL2", "path": "host.cpu.model", "fmt": "raw"},
+      {"item": "Logical CPUs seen by WSL2", "path": "host.cpu.logical_cpus", "fmt": "int"},
+      {"item": "Memory seen by WSL2", "path": "host.memory_total_bytes", "fmt": "gib"},
+      {"item": ".wslconfig", "path": "host.wslconfig.path", "fmt": "raw"},
+      {"item": "WSL2", "path": "host.wsl2", "fmt": "raw"},
+      {"item": "Linux distribution", "path": "host.os", "fmt": "raw"},
+      {"item": "Kernel", "path": "host.kernel", "fmt": "raw"},
+      {"item": "Power source", "path": "host.power_source", "fmt": "raw"},
+      {"item": "Docker engine", "path": "host.docker.server_version", "fmt": "raw"},
+      {"item": "Docker Compose", "path": "host.docker.compose_version", "fmt": "raw"},
+      {"item": "k6", "path": "run.k6_version", "fmt": "raw"},
+      {"item": "PHP", "path": "host.versions.php", "fmt": "raw"},
+      {"item": "Laravel", "path": "host.versions.laravel", "fmt": "raw"},
+      {"item": "PostgreSQL", "path": "host.versions.postgres", "fmt": "raw"},
+      {"item": "PgBouncer", "path": "host.versions.pgbouncer", "fmt": "raw"},
+      {"item": "Redis (redis-queue)", "path": "host.versions.redis_queue", "fmt": "raw"},
+      {"item": "Redis (redis-cache)", "path": "host.versions.redis_cache", "fmt": "raw"},
+      {"item": "Reverb replicas", "path": "host.versions.reverb_replicas", "fmt": "int"}
+    ],
+    "notes": [
+      "The CPU model stays `TODO(fill)` until the author confirms it. The `recorded` row is what `/proc/cpuinfo` reports inside WSL2 (`loadtests/scripts/host-info.sh`); compare it with the laptop's specification before replacing `TODO(fill)` in `scripts/bench-report.config.json`. k6 ran on the same host and shared its CPU with the stack."
+    ],
+    "limits": [
+      {"service": "app", "cpus": "APP_CPUS", "mem": "APP_MEM_LIMIT"},
+      {"service": "horizon", "cpus": "HORIZON_CPUS", "mem": "HORIZON_MEM_LIMIT"},
+      {"service": "reverb", "cpus": "WORKER_CPUS", "mem": "WORKER_MEM_LIMIT"},
+      {"service": "scheduler", "cpus": "WORKER_CPUS", "mem": "WORKER_MEM_LIMIT"},
+      {"service": "postgres", "cpus": "PG_CPUS", "mem": "PG_MEM_LIMIT"},
+      {"service": "pgbouncer", "cpus": "PGBOUNCER_CPUS", "mem": "PGBOUNCER_MEM_LIMIT"},
+      {"service": "redis-queue", "cpus": "REDIS_CPUS", "mem": "REDIS_QUEUE_MEM_LIMIT"},
+      {"service": "redis-cache", "cpus": "REDIS_CPUS", "mem": "REDIS_CACHE_MEM_LIMIT"},
+      {"service": "traefik", "cpus": "TRAEFIK_CPUS", "mem": "TRAEFIK_MEM_LIMIT"},
+      {"service": "mailpit", "cpus": "MAILPIT_CPUS", "mem": "MAILPIT_MEM_LIMIT"},
+      {"service": "k6", "cpus": "K6_CPUS", "mem": "K6_MEM_LIMIT"}
+    ],
+    "settings": [
+      {"item": "Octane workers (app container)", "var": "OCTANE_WORKERS", "recorded": "host.versions.octane_workers"},
+      {"item": "PgBouncer server pool (transaction mode)", "var": "PGBOUNCER_POOL_SIZE"},
+      {"item": "redis-queue maxmemory (noeviction)", "var": "REDIS_QUEUE_MAXMEMORY"},
+      {"item": "redis-cache maxmemory (allkeys-lru)", "var": "REDIS_CACHE_MAXMEMORY"},
+      {"item": "Fake gateway decline rate", "var": "PAYMENT_FAKE_FAILURE_RATE"},
+      {"item": "Fake gateway timeout rate", "var": "PAYMENT_FAKE_TIMEOUT_RATE"}
+    ]
+  },
+  "debt": {
+    "marker": "TODO(measure)",
+    "dirs": ["docs"],
+    "exclude": ["docs/limitations.md"],
+    "legend_patterns": [
+      "/unmeasured/i",
+      "/\\bLegend\\b/",
+      "/marks what/i",
+      "/^\\s*Status:/i",
+      "/replace a `TODO\\(measure\\)`/",
+      "/anything that needs a benchmark/i",
+      "/results are \\*\\*TODO\\(measure\\)\\*\\*/",
+      "/stays `TODO\\(measure\\)`/"
+    ],
+    "fallbacks": [
+      {"file": "docs/performance-notes.md", "heading": "Result table", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=before", "make explain-catalog LABEL=after"]},
+      {"file": "docs/performance-notes.md", "heading": "Query shapes", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=after"]},
+      {"file": "docs/catalog-delivery/VALIDATION.md", "heading": "", "match": "/1,000,000/", "commands": ["make loadtest-reset N=1000000", "make k6-repeat TARGET=k6-catalog RUNS=3 RESET=0"]},
+      {"file": "docs/catalog-delivery/VALIDATION.md", "heading": "", "match": "/EXPLAIN/", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=before", "make explain-catalog LABEL=after"]}
+    ]
+  }
+}
