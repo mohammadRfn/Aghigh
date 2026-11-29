@@ -204,3 +204,23 @@ zero-downtime-check: ## Constant-rate probe of /up + one catalog read, fails on 
 
 pin-digests: ## Resolve today's digest of every third-party image tag (review, then update compose.prod.yml and docs/deploy/image-digests.md)
 > @./scripts/deploy/pin-digests.sh
+
+# ---- Task 12: generated README sections and docs checks (README.md, "How this README stays honest") ----
+.PHONY: bench-report bench-report-check docs-make-targets docs-mermaid docs-check
+# The scripts are plain PHP (no Laravel boot) but run in the app container by default: never php on the host.
+# CI has no compose stack and passes PHP_CLI=php (make bench-report PHP_CLI=php).
+PHP_CLI ?= $(DC) exec -T app php
+
+bench-report: ## Regenerate README Results/Test environment/Measurement debt and the docs/limitations.md table from docs/benchmarks/
+> @$(PHP_CLI) scripts/bench-report.php --write
+
+bench-report-check: ## Fail if the generated README/limitations sections differ from what docs/benchmarks/ produces (writes nothing)
+> @$(PHP_CLI) scripts/bench-report.php --check
+
+docs-make-targets: ## Fail if README.md, AGENTS.md, CLAUDE.md or docs/ mention a make target this Makefile does not define
+> @$(PHP_CLI) scripts/docs/check-make-targets.php
+
+docs-mermaid: ## Render every Mermaid diagram in README.md and docs/ with mermaid-cli (pinned image); fail if one does not render
+> @bash scripts/docs/check-mermaid.sh
+
+docs-check: bench-report-check docs-make-targets docs-mermaid ## All docs checks (the CI job docs runs the same)

@@ -1,58 +1,491 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aghigh
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Modular Laravel 13 e-commerce API (Shared, Identity, Catalog, Inventory, Ordering, Payment, Chat, Notification) built to be load-tested: race-safe stock reservation, idempotent orders, rate limiting, live support chat over WebSocket, and measured before/after results.
 
-## About Laravel
+## Architecture
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```mermaid
+flowchart LR
+  clients["Clients: browsers, k6"]
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+  subgraph edge["edge network"]
+    traefik["Traefik<br/>host port 8000"]
+  end
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+  subgraph backend["backend network"]
+    app["app: Laravel 13 on Octane / FrankenPHP<br/>Shared, Identity, Catalog, Inventory,<br/>Ordering, Payment, Chat, Notification"]
+    scheduler["scheduler"]
+    horizon["horizon: queue workers<br/>order saga, broadcasts, mail"]
+    rcache[("redis-cache: allkeys-lru<br/>disposable cache only")]
+    pgb["PgBouncer<br/>transaction pooling"]
+    pg[("PostgreSQL 18")]
+    rqueue[("redis-queue: noeviction, AOF<br/>queues, Horizon, pub/sub,<br/>state db, metrics db")]
+    reverb["reverb: WebSocket server<br/>REVERB_SCALE replicas"]
+    mailpit["Mailpit (dev mail)"]
+  end
 
-## Learning Laravel
+  subgraph obs["observability profile: make obs-up"]
+    prom["Prometheus"]
+    graf["Grafana"]
+    loki["Loki + Alloy"]
+    glitch["GlitchTip"]
+  end
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+  clients -->|"HTTP /api/v1"| traefik
+  clients -->|"WebSocket /app"| traefik
+  traefik --> app
+  traefik --> reverb
+  app --> rcache
+  app --> pgb
+  app --> rqueue
+  scheduler --> pgb
+  horizon --> pgb
+  horizon --> rqueue
+  horizon -->|"publish broadcasts"| reverb
+  horizon --> mailpit
+  pgb --> pg
+  reverb <-->|"scaling pub/sub"| rqueue
+  prom -->|"scrape /internal/metrics"| app
+  graf --> prom
+  graf --> loki
+  app -.->|"5xx and job failures"| glitch
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Quick start
 
-## Contributing
+```bash
+make init
+make up
+make test
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Static checks: `make lint` and `make stan`. Observability stack (optional): `make obs-up` and `make obs-down`.
 
-## Code of Conduct
+## Results
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+<!-- bench-report:results:begin -->
+_Generated by `make bench-report` (`scripts/bench-report.php`) from the result files in `docs/benchmarks/`. Do not edit this section by hand: change a result file or `scripts/bench-report.config.json` and regenerate. The CI job `docs` fails when it is out of date._
 
-## Security Vulnerabilities
+### Which runs are in these tables
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Only **official series**: at least 3 runs of one scenario and variant on a single commit, every run with `run.git_dirty=false`, `run.env.observability_stack=down` and `invariants.verdict.passed=true` (rules: [`docs/benchmarks/README.md`](docs/benchmarks/README.md), field names: [`loadtests/results/SCHEMA.md`](loadtests/results/SCHEMA.md)). A value is the median of the runs with the range (min–max) in brackets; `a / b / c` lists every run in run order; `n/a` is `null` in the result file (not measured). Absolute numbers belong to one laptop ([Test environment](#test-environment)); only comparisons inside one table, between variants run back to back, are meaningful.
 
-## License
+### Official series
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Scenario | Variant | Runs | Commit | Date | p50 (ms) | p95 (ms) | p99 (ms) | rps | Error rate | Summary file |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `order-flood` | `atomic` | 3 | `bccb35e` | 2026-11-21 | 913.6 (906–937.4) | 1454 (1400–1497) | 1499 (1447–1550) | 24.17 (23.82–24.95) | 0 % (all 3) | [`summary-k6-order-flood-20261121T113134Z`](docs/benchmarks/summary-k6-order-flood-20261121T113134Z.json) |
+| `order-flood` | `locking` | 3 | `bccb35e` | 2026-11-21 | 949.7 (934.3–955.8) | 1482 (1465–1499) | 1529 (1509–1554) | 24.84 (22.77–25.13) | 0 % (all 3) | [`summary-k6-order-flood-20261121T113134Z`](docs/benchmarks/summary-k6-order-flood-20261121T113134Z.json) |
+| `order-flood` | `naive` | 3 | `bccb35e` | 2026-11-21 | 11100 (3233–11177) | 11674 (4551–12311) | 11726 (4610–12356) | 10.81 (10.41–17.8) | 1.03 % (0 %–1.03 %) | [`summary-k6-order-flood-20261121T113134Z`](docs/benchmarks/summary-k6-order-flood-20261121T113134Z.json) |
+| `catalog` | `naive` | 3 | `1a28827` | 2026-11-21 | 6680 (6621–6688) | 7206 (7112–7343) | 7351 (7224–7478) | 31.27 (30.9–31.33) | 0 % (all 3) | [`summary-k6-catalog-20261121T130223Z`](docs/benchmarks/summary-k6-catalog-20261121T130223Z.json) |
+| `catalog` | `optimized-cold` | 3 | `1a28827` | 2026-11-21 | 6.06 (5.96–6.18) | 11.4 (11.23–11.43) | 15.66 (14.73–16.57) | 40 (all 3) | 0 % (all 3) | [`summary-k6-catalog-20261121T130223Z`](docs/benchmarks/summary-k6-catalog-20261121T130223Z.json) |
+| `catalog` | `optimized-warm` | 3 | `1a28827` | 2026-11-21 | 5.95 (5.9–6.27) | 10.17 (9.92–10.49) | 14.03 (13.97–14.29) | 40 (all 3) | 0 % (all 3) | [`summary-k6-catalog-20261121T130223Z`](docs/benchmarks/summary-k6-catalog-20261121T130223Z.json) |
+| `metrics-overhead` | `metrics-off` | 3 | `bccb35e` | 2026-11-21 | 6.56 (6.53–6.7) | 29.06 (28.55–29.58) | 37.51 (33.61–39.79) | 20.01 (all 3) | 0 % (all 3) | [`summary-k6-metrics-overhead-20261121T121042Z`](docs/benchmarks/summary-k6-metrics-overhead-20261121T121042Z.json) |
+| `metrics-overhead` | `metrics-on` | 3 | `bccb35e` | 2026-11-21 | 6.59 (6.51–6.68) | 29.12 (28.58–29.32) | 36.94 (36.54–37.66) | 20.01 (all 3) | 0 % (all 3) | [`summary-k6-metrics-overhead-20261121T121042Z`](docs/benchmarks/summary-k6-metrics-overhead-20261121T121042Z.json) |
+| `websocket-chat` | `ceiling-r1` | 3 | `49e2785` | 2026-11-19 | n/a | n/a | n/a | n/a | n/a | [`summary-k6-websocket-chat-20261119T122958Z`](docs/benchmarks/summary-k6-websocket-chat-20261119T122958Z.json) |
+| `websocket-chat` | `fanout-r1` | 3 | `49e2785` | 2026-11-19 | 17.26 (16.25–18.7) | 235.8 (230.6–244.8) | 315.6 (300–356.8) | 45.52 (45.45–45.54) | 0 % (all 3) | [`summary-k6-websocket-chat-20261119T121007Z`](docs/benchmarks/summary-k6-websocket-chat-20261119T121007Z.json) |
+| `websocket-chat` | `reconnect-immediate-r1` | 3 | `49e2785` | 2026-11-19 | n/a | n/a | n/a | n/a | n/a | [`summary-k6-websocket-chat-20261119T122221Z`](docs/benchmarks/summary-k6-websocket-chat-20261119T122221Z.json) |
+| `websocket-chat` | `reconnect-jitter-r1` | 3 | `49e2785` | 2026-11-19 | n/a | n/a | n/a | n/a | n/a | [`summary-k6-websocket-chat-20261119T122221Z`](docs/benchmarks/summary-k6-websocket-chat-20261119T122221Z.json) |
+| `auth-abuse` | `default` | 3 | `bccb35e` | 2026-11-20 | 73.69 (69–77.85) | 134.4 (113.9–141.4) | 168.7 (145.3–197.4) | 2.65 (2.65–2.67) | 0 % (all 3) | [`summary-k6-auth-abuse-20261120T115928Z`](docs/benchmarks/summary-k6-auth-abuse-20261120T115928Z.json) |
+| `spike` | `default` | 3 | `bccb35e` | 2026-11-21 | 8.1 (7.03–8.36) | 28.83 (27.38–29.51) | 34.95 (31.9–35.92) | 8 (all 3) | 0 % (all 3) | [`summary-k6-spike-20261121T114429Z`](docs/benchmarks/summary-k6-spike-20261121T114429Z.json) |
+| `soak` | `default` | 3 | `47f4bea` | 2026-11-21 | 11.06 (10.89–11.51) | 32.46 (31.9–33.85) | 48.49 (48.05–50.09) | 5 (all 3) | 0 % (all 3) | [`summary-k6-soak-20261121T164719Z`](docs/benchmarks/summary-k6-soak-20261121T164719Z.json) |
+
+p50 to p99 are the HTTP request durations of the main phase (`metrics.http.scope`); scenarios without an HTTP main phase (WebSocket ceiling and reconnect) have `n/a` there and are read from the tables below.
+
+### Before and after
+
+#### Race conditions: one low-stock product, three stock strategies
+
+Many users race for the last units of one product. `naive` is the unsafe read-then-write strategy kept to show the race: it is **supposed** to oversell (`invariants.verdict.expected_violations=true`), so its `verdict.passed` means "it oversold as expected". `locking` and `atomic` are the two safe strategies (`STOCK_STRATEGY`). Correctness is the result here; latency is secondary.
+
+Scenario `order-flood`, command `make k6-order-flood STRATEGY=all`, commit `bccb35e`, 2026-11-21, 3 / 3 / 3 runs.
+Load (`run.params`): `users=150`, `stock=50`, `replay_pct=30`, `gate_ms=3000`.
+
+| Measurement (source) | `naive` | `locking` | `atomic` |
+|---|---|---|---|
+| Stock of the flooded product (`metrics.derived.stock`) | 50 / 50 / 50 | 50 / 50 / 50 | 50 / 50 / 50 |
+| Keys that ended in an order (k6) (`metrics.derived.keys_created`) | 100 / 92 / 77 | 50 / 50 / 50 | 50 / 50 / 50 |
+| Units reserved or sold for the flooded product (`invariants.stock.units_reserved_or_sold`) | 100 / 92 / 77 | 50 / 50 / 50 | 50 / 50 / 50 |
+| Violations found by orders:verify-invariants (`invariants.orders.violation_count`) | 1 / 1 / 1 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Units reserved or sold beyond the initial stock (`invariants.stock.units_beyond_initial_stock`) | 50 / 42 / 27 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Users with more than one order (`invariants.stock.users_with_more_than_one_order`) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| HTTP p95, main phase (ms) (`metrics.p95`) | 11674 (4551–12311) | 1482 (1465–1499) | 1454 (1400–1497) |
+| Requests per second (`metrics.rps`) | 10.81 (10.41–17.8) | 24.84 (22.77–25.13) | 24.17 (23.82–24.95) |
+
+#### N+1 and indexing: catalog listing, naive vs optimized
+
+The same request mix (same query set and page depth) against the naive benchmark endpoint and the optimized endpoint with a cold and a warm application cache, run back to back.
+
+Scenario `catalog`, command `make k6-catalog`, commit `1a28827`, 2026-11-21, 3 / 3 / 3 runs.
+Load (`run.params`): `endpoint` differs between runs (/api/v1/_bench/naive/products, /api/v1/products), `catalog_products=100000`, `rate_per_second=40`, `duration_seconds=60`, `per_page=20`, `page_depth=50`, `query_count=14`, `max_vus=200`.
+
+| Measurement (source) | `naive` | `optimized-cold` | `optimized-warm` | `naive` vs `optimized-cold` |
+|---|---|---|---|---|
+| HTTP p50 (ms) (`metrics.p50`) | 6680 (6621–6688) | 6.06 (5.96–6.18) | 5.95 (5.9–6.27) | ranges do not overlap |
+| HTTP p95 (ms) (`metrics.p95`) | 7206 (7112–7343) | 11.4 (11.23–11.43) | 10.17 (9.92–10.49) | ranges do not overlap |
+| HTTP p99 (ms) (`metrics.p99`) | 7351 (7224–7478) | 15.66 (14.73–16.57) | 14.03 (13.97–14.29) | ranges do not overlap |
+| Requests per second (`metrics.rps`) | 31.27 (30.9–31.33) | 40 (all 3) | 40 (all 3) | ranges do not overlap |
+| Error rate (`metrics.error_rate`) | 0 % (all 3) | 0 % (all 3) | 0 % (all 3) | ranges overlap: no difference claimed |
+| Iterations k6 could not start (`metrics.iterations.dropped`) | 546 / 521 / 524 | 0 / 0 / 0 | 0 / 0 / 0 |  |
+
+Median p95, naive ÷ optimized-cold: **632×** (ratio of the medians of `metrics.p95`).
+
+Median p95, naive ÷ optimized-warm: **709×** (ratio of the medians of `metrics.p95`).
+
+At this load the naive endpoint saturates the VU cap, so its rps stays below the configured arrival rate (note of the naive variant in `loadtests/config/thresholds.json`).
+
+`TODO(measure)` query plans before and after the query indexes, `EXPLAIN (ANALYZE, BUFFERS)` on the 100k-product dataset (the index migration is rolled back between the two runs; procedure in `docs/performance-notes.md`): `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after`
+
+#### Metrics cost: application metrics off vs on
+
+The same mixed load with `METRICS_ENABLED=false` and `METRICS_ENABLED=true` (Redis-backed counters on a dedicated db, ADR 0010).
+
+Scenario `metrics-overhead`, command `make k6-metrics-overhead`, commit `bccb35e`, 2026-11-21, 3 / 3 runs.
+Load (`run.params`): `rate_per_second=20`, `duration_seconds=180`, `warmup_seconds=20`, `order_pct=20`, `users=200`.
+
+| Measurement (source) | `metrics-off` | `metrics-on` | `metrics-off` vs `metrics-on` |
+|---|---|---|---|
+| HTTP p50 (ms) (`metrics.p50`) | 6.56 (6.53–6.7) | 6.59 (6.51–6.68) | ranges overlap: no difference claimed |
+| HTTP p95 (ms) (`metrics.p95`) | 29.06 (28.55–29.58) | 29.12 (28.58–29.32) | ranges overlap: no difference claimed |
+| HTTP p99 (ms) (`metrics.p99`) | 37.51 (33.61–39.79) | 36.94 (36.54–37.66) | ranges overlap: no difference claimed |
+| Requests per second (`metrics.rps`) | 20.01 (all 3) | 20.01 (all 3) | ranges overlap: no difference claimed |
+| Exported metric series (`invariants.app_metrics.aghigh_metrics_series`) | 0 / 0 / 0 | 367 / 367 / 367 |  |
+| Memory of the metrics Redis db (bytes) (`invariants.app_metrics.metrics_redis_memory_bytes`) | 0 / 0 / 0 | 15972 / 16373 / 16479 |  |
+
+`TODO(measure)` cost of tracing (`traces-on` compared with `obs-up`, not with `metrics-on`); it needs the observability stack up, so it is recorded only informally so far (`docs/observability.md`): `make obs-up` → `make k6-metrics-overhead METRICS=traces-on`
+
+#### Reconnect storm: back-off with jitter vs immediate reconnect
+
+Reverb is restarted under 500 open sockets; the clients reconnect either at once or with `random(0, min(30 s, 1 s × 2^attempt))` (`docs/chat-protocol.md`).
+
+Scenario `websocket-chat`, command `make k6-websocket-chat MODE=reconnect`, commit `49e2785`, 2026-11-19, 3 / 3 runs.
+Load (`run.params`): `sockets=500`, `trigger=server`, `storm_at_seconds=20`, `observe_seconds=60`, `backoff_base_ms=1000`, `backoff_cap_ms=30000`.
+
+| Measurement (source) | `reconnect-jitter-r1` | `reconnect-immediate-r1` | `reconnect-jitter-r1` vs `reconnect-immediate-r1` |
+|---|---|---|---|
+| Peak reconnect attempts per second (`metrics.derived.peak_attempts_per_second`) | 397 (331–449) | 616 (584–639) | ranges do not overlap |
+| Reconnect attempts (`metrics.derived.reconnect_attempts`) | 540 (536–1759) | 616 (584–639) | ranges overlap: no difference claimed |
+| Failed reconnect attempts (`metrics.derived.reconnect_failed_attempts`) | 40 (36–1259) | 116 (84–139) | ranges overlap: no difference claimed |
+| Time to recover, p50 (ms) (`metrics.derived.recover_p50_ms`) | 4406 (4307–7474) | 4267 (1340–4387) | ranges overlap: no difference claimed |
+| Time to recover, p95 (ms) (`metrics.derived.recover_p95_ms`) | 4496 (4357–10105) | 4364 (1417–4497) | ranges overlap: no difference claimed |
+| Sockets that never recovered (`metrics.derived.unrecovered_rate`) | 0 % / 0 % / 0 % | 0 % / 0 % / 0 % |  |
+
+### Other official series
+
+#### Spike: a 10x jump, recovery and queue drain
+
+Scenario `spike`, command `make k6-spike`, commit `bccb35e`, 2026-11-21, 3 runs.
+Load (`run.params`): `base_rate_per_second=8`, `spike_factor=10`, `peak_rate_per_second=80`, `spike_seconds=30`, `recovery_seconds=90`, `users=300`.
+
+| Measurement (source) | `default` |
+|---|---|
+| HTTP p95, main phase (ms) (`metrics.p95`) | 28.83 (27.38–29.51) |
+| p95 of the worst spike window (ms) (`metrics.derived.spike_peak_window_p95_ms`) | 145.3 (92.52–149.3) |
+| Seconds until p95 is back under the budget (`metrics.derived.seconds_back_under_p95_budget`) | 4 / 4 / 4 |
+| p95 budget used for that (ms) (`metrics.derived.p95_budget_ms`) | 500 / 500 / 500 |
+| Queue drain time after k6 ended (s) (`invariants.queues.elapsed_seconds`) | 0.005 / 0.006 / 0.005 |
+| Failed jobs (`invariants.queues.failed_jobs`) | 12 / 18 / 12 |
+| PgBouncer clients waiting, peak (`invariants.resources.pgbouncer.cl_waiting.peak`) | 0 / 0 / 0 |
+| Postgres connections, peak (`invariants.resources.postgres.connections.peak`) | 9 / 9 / 9 |
+
+Failed jobs: the cause was not classified in these runs. One informal run (not recorded) had only `ChargePayment` declines; the fake gateway declines and times out by design (see [`docs/limitations.md`](docs/limitations.md)).
+
+#### Soak: moderate load with resource sampling
+
+Scenario `soak`, command `make k6-soak`, commit `47f4bea`, 2026-11-21, 3 runs.
+Load (`run.params`): `rate_per_second=5`, `duration_seconds=1800`, `warmup_seconds=60`, `users=200`.
+
+| Measurement (source) | `default` |
+|---|---|
+| Run length (s) (`run.duration_seconds`) | 1864.4 / 1864.3 / 1864.2 |
+| HTTP p95, main phase (ms) (`metrics.p95`) | 32.46 (31.9–33.85) |
+| Failed jobs (`invariants.queues.failed_jobs`) | 20 / 25 / 37 |
+| redis-queue used_memory, peak (MiB) (`invariants.resources.redis.queue_used_memory_bytes.peak`) | 18.1 / 29.6 / 29.4 |
+| redis-queue used_memory, slope (MiB/h) (`invariants.resources.redis.queue_used_memory_bytes.slope_per_hour`) | 27.46 / 26.99 / 4.5 |
+| app container memory, slope (MiB/h) (`invariants.resources.containers.aghigh-app-1.mem_bytes.slope_per_hour`) | 10.26 / -1.62 / 2.63 |
+| horizon container memory, peak (MiB) (`invariants.resources.containers.aghigh-horizon-1.mem_bytes.peak`) | 638.7 / 643 / 538.4 |
+
+A slope over about 31 minutes is a weak leak signal; the sign of the app slope changes between runs (`docs/benchmarks/capacity-handoff.md`, rows 3 and 12).
+
+`TODO(measure)` an official 2-hour soak series (only one informal 2-hour run exists, `docs/benchmarks/experiments/soak-2h/`): `make k6-soak DURATION=2h`
+
+#### WebSocket fan-out: delivery latency, one Reverb replica
+
+Scenario `websocket-chat`, command `make k6-websocket-chat MODE=fanout`, commit `49e2785`, 2026-11-19, 3 runs.
+Load (`run.params`): `conversations=50`, `sockets_per_conversation=4`, `messages_per_conversation=30`, `message_interval_ms=1000`.
+
+| Measurement (source) | `fanout-r1` |
+|---|---|
+| Delivery p50 (ms) (`metrics.derived.delivery_p50_ms`) | 526 (486–534) |
+| Delivery p95 (ms) (`metrics.derived.delivery_p95_ms`) | 1000 (966.1–1013) |
+| Delivery p99 (ms) (`metrics.derived.delivery_p99_ms`) | 1128 (1015–1153) |
+| Deliveries (`metrics.derived.deliveries`) | 6000 / 6000 / 6000 |
+| Missed deliveries (`metrics.derived.delivery_missed_rate`) | 0 % / 0 % / 0 % |
+| Send (HTTP POST) p95 (ms) (`metrics.p95`) | 235.8 (230.6–244.8) |
+
+`TODO(measure)` delivery latency across two replicas (Redis pub/sub hop): `make k6-websocket-chat MODE=fanout REVERB_SCALE=2`
+
+#### WebSocket connection ceiling, one Reverb replica (approximate)
+
+Scenario `websocket-chat`, command `make k6-websocket-chat MODE=ceiling`, commit `49e2785`, 2026-11-19, 3 runs.
+Load (`run.params`): `vus=20`, `conns_per_vu=250`, `target_connections=5000`, `step_ms=200`, `hold_seconds=30`.
+
+| Measurement (source) | `ceiling-r1` |
+|---|---|
+| First failed handshake at (sockets) (`metrics.derived.ceiling_approx_connections`) | 4203 (4142–4349) |
+| Sockets established (`metrics.derived.connections_established`) | 4546 (4150–4771) |
+| Failed handshakes (`metrics.derived.handshake_failures`) | 54 (45–60) |
+| Marked approximate (`metrics.derived.ceiling_is_approximate`) | true / true / true |
+
+Approximate by construction: the ramp position of the first failed handshake, seen from one k6 process through Traefik, with the fd limits of k6, Traefik and Reverb all in play (`docs/chat-protocol.md`).
+
+`TODO(measure)` the same with two replicas (record the observed split, do not assume it is even): `make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500`
+
+### Topics without a benchmark pair
+
+#### Rate limiting (no benchmark pair)
+
+Limits are configuration (`config/rate-limits.php`), not measurements, and there is no limiter-off variant worth comparing with. The load test shows behaviour instead: the first 429 arrives at the configured limit, a spoofed `X-Forwarded-For` is ignored and a legitimate user on another IP can still log in.
+
+- Decision: [`0008-sliding-log-in-lua.md`](docs/adr/0008-sliding-log-in-lua.md)
+- Docs: [`rate-limiting.md`](docs/rate-limiting.md)
+- Tests: [`SlidingWindowLimiterTest.php`](tests/Concurrency/SlidingWindowLimiterTest.php), [`ConcurrencyCapRedisTest.php`](tests/Concurrency/ConcurrencyCapRedisTest.php), [`RateLimitResponseTest.php`](Modules/Shared/tests/Feature/RateLimitResponseTest.php), [`RateLimitFailModeTest.php`](Modules/Shared/tests/Feature/RateLimitFailModeTest.php), [`OrderRateLimitTest.php`](Modules/Ordering/tests/Feature/OrderRateLimitTest.php), [`RateLimitingBoundaryTest.php`](tests/Arch/RateLimitingBoundaryTest.php)
+- Run: `make test`, `make test-int`
+
+#### Recorded behaviour under load: credential stuffing with the limits at their configured values
+
+Scenario `auth-abuse`, command `make k6-auth-abuse`, commit `bccb35e`, 2026-11-20, 3 runs.
+Load (`run.params`): `login_limit_per_minute=10`, `lockout_attempts=5`, `stuffing_emails=60`, `stuffing_passwords=3`.
+
+| Measurement (source) | `default` |
+|---|---|
+| Configured limit (`metrics.derived.configured_limit`) | 10 / 10 / 10 |
+| First 429 at attempt (earliest) (`metrics.derived.first_429_at_attempt_min`) | 11 / 11 / 11 |
+| First 429 at attempt (latest) (`metrics.derived.first_429_at_attempt_max`) | 11 / 11 / 11 |
+| Stuffing attempts that logged in (`metrics.derived.stuffing_logged_in`) | 0 / 0 / 0 |
+| Spoofed X-Forwarded-For trusted (`metrics.counters.lt_auth_xff_trusted`) | 0 / 0 / 0 |
+| Legitimate login from another IP succeeded (`invariants.auth.legit_login_other_ip.ok`) | true / true / true |
+| Server errors (`metrics.derived.server_errors`) | 0 / 0 / 0 |
+
+#### Idempotency (no benchmark pair)
+
+A correctness property: a replayed `Idempotency-Key` must get the original answer and never a second order. Every order-flood run replays a share of its keys, so the evidence is inside the official order-flood series; a run without idempotency would only measure a bug.
+
+- Decision: [`0007-order-saga.md`](docs/adr/0007-order-saga.md)
+- Tests: [`IdempotencyCacheTest.php`](Modules/Ordering/tests/Feature/IdempotencyCacheTest.php), [`IdempotencyCacheFailureTest.php`](Modules/Ordering/tests/Feature/IdempotencyCacheFailureTest.php), [`HttpRacesTest.php`](Modules/Ordering/tests/Concurrency/HttpRacesTest.php)
+- Run: `make test`, `make test-int`
+
+#### Replays inside the official order-flood series
+
+Scenario `order-flood`, command `make k6-order-flood STRATEGY=atomic`, commit `bccb35e`, 2026-11-21, 3 / 3 runs.
+Load (`run.params`): `replay_pct=30`.
+
+| Measurement (source) | `locking` | `atomic` |
+|---|---|---|
+| Replays sent (`metrics.derived.replays_sent`) | 45 / 45 / 45 | 45 / 45 / 45 |
+| Replays answered with the original response (`metrics.derived.replays_answered_with_original`) | 19 / 12 / 14 | 13 / 15 / 22 |
+| Replay mismatches (must be 0) (`metrics.derived.replay_mismatches`) | 0 / 0 / 0 | 0 / 0 / 0 |
+| Orders created twice (must be 0) (`metrics.counters.lt_orders_double_created`) | 0 / 0 / 0 | 0 / 0 / 0 |
+| Users with more than one order (must be 0) (`invariants.stock.users_with_more_than_one_order`) | 0 / 0 / 0 | 0 / 0 / 0 |
+
+#### Token reuse detection (no benchmark)
+
+A correctness property with nothing to measure under load (`docs/benchmarks/README.md`): reuse of a rotated refresh token is detected and handled as described in ADR 0003. It is proven by functional tests, the concurrency one with real parallel processes; no number is presented for it.
+
+- Decision: [`0003-identity-jwt-refresh.md`](docs/adr/0003-identity-jwt-refresh.md)
+- Docs: [`api-identity.md`](docs/api-identity.md)
+- Tests: [`RefreshRotationTest.php`](Modules/Identity/tests/Concurrency/RefreshRotationTest.php), [`TokenAttacksTest.php`](Modules/Identity/tests/Feature/TokenAttacksTest.php)
+- Run: `make test`, `make test-int`
+
+### Resource cost only: observability stack up (not a baseline)
+
+[`metrics-overhead-obs-up-20261123T205101Z.json`](docs/benchmarks/metrics-overhead-obs-up-20261123T205101Z.json) (commit `94e7991`, 204.8 s, `metrics-overhead/obs-up`) ran with the observability stack **up**. It is kept for the resource cost of the stack only: Prometheus, Loki, Alloy and cAdvisor share the CPU with the app, so **its latency is deliberately not shown** and must never be quoted. One run, no spread.
+
+| Container (observability profile) | CPU peak (% of one core) | Memory peak (MiB) |
+|---|---|---|
+| `aghigh-alloy-1` | 2.1 | 97.3 |
+| `aghigh-cadvisor-1` | 2.3 | 26.6 |
+| `aghigh-glitchtip-1` | 0 | 133.4 |
+| `aghigh-glitchtip-worker-1` | 0.4 | 86.4 |
+| `aghigh-grafana-1` | 0.4 | 128.2 |
+| `aghigh-loki-1` | 1.1 | 95.6 |
+| `aghigh-node-exporter-1` | 0 | 11.8 |
+| `aghigh-pgbouncer-exporter-1` | 0 | 9.4 |
+| `aghigh-postgres-exporter-1` | 0 | 10.7 |
+| `aghigh-prometheus-1` | 0.7 | 72.7 |
+| `aghigh-redis-exporter-cache-1` | 1 | 10.6 |
+| `aghigh-redis-exporter-queue-1` | 4.1 | 8.5 |
+| Sum of the peaks (an upper bound: the peaks are not simultaneous) | 12.2 | 691.2 |
+
+### Experiments (not a baseline)
+
+Kept in `docs/benchmarks/experiments/` on purpose and **never a baseline**: different loads, one-off runs or verdicts that fail by design. They are shown so nothing is hidden, not to be compared with the tables above. The reading of each experiment is in its README.
+
+#### `octane-workers`: OCTANE_WORKERS 2 vs 4 (websocket-chat fanout, 200 conversations)
+
+Setup and reading: [`docs/benchmarks/experiments/octane-workers/README.md`](docs/benchmarks/experiments/octane-workers/README.md).
+
+| Run | Scenario / variant | Commit | git_dirty | Obs stack | verdict.passed | SENTRY_DSN_SET | Duration (s) | p50 (ms) | p95 (ms) | rps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `20261122T091508Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 67.3 | 639.2 | 1450 | 104 |
+| `20261122T091747Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 55.4 | 212.6 | 1302 | 126.44 |
+| `20261122T092017Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 71.9 | 739.6 | 1643 | 97.39 |
+| `20261122T092304Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 56.5 | 239.3 | 1198 | 123.82 |
+| `20261122T092536Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 71.5 | 726 | 1599 | 97.91 |
+| `20261122T092824Z` | `websocket-chat/fanout-r1` | `6484935` | false | down | false | true | 56.8 | 234.2 | 1647 | 123.17 |
+
+#### `soak-2h`: Soak, 2 hours (exploratory, one run)
+
+Setup and reading: [`docs/benchmarks/experiments/soak-2h/README.md`](docs/benchmarks/experiments/soak-2h/README.md).
+
+| Run | Scenario / variant | Commit | git_dirty | Obs stack | verdict.passed | SENTRY_DSN_SET | Duration (s) | p50 (ms) | p95 (ms) | rps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `20261123T103036Z` | `soak/default` | `94e7991` | false | down | true | false | 7264.2 | 10.75 | 32.16 | 5 |
+
+### Excluded from the tables
+
+None: every result file in `docs/benchmarks/` (outside `experiments/`) belongs to an official series or to the resource-cost run above.
+<!-- bench-report:results:end -->
+
+## Test environment
+
+<!-- bench-report:environment:begin -->
+_Generated by `make bench-report`. `user-stated` = given by the author, not read from any file; `recorded` = read from the `host`/`run` block of the official result files (`loadtests/scripts/host-info.sh`); `configured` = the value in the repository, which a local `.env.docker` can override._
+
+### Machine
+
+| Item | Value | Source |
+|---|---|---|
+| Machine | Lenovo Legion 5 (laptop) | `user-stated` |
+| Host operating system | Windows 11, Docker inside WSL2 | `user-stated` |
+| CPU | 6 cores / 12 threads | `user-stated` |
+| CPU model | TODO(fill) | `user-stated` |
+| Memory available to WSL2 | about 7.7 GB | `user-stated` |
+| CPU model as reported inside WSL2 | Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz | recorded: `host.cpu.model` (45 official runs) |
+| Logical CPUs seen by WSL2 | 12 | recorded: `host.cpu.logical_cpus` (45 official runs) |
+| Memory seen by WSL2 | 7.69 GiB | recorded: `host.memory_total_bytes` (45 official runs) |
+| .wslconfig | not found: no .wslconfig means WSL defaults (50% of host RAM, all cores). Set WSLCONFIG_PATH if it lives elsewhere. | recorded: `host.wslconfig.path` (45 official runs) |
+| WSL2 | true | recorded: `host.wsl2` (45 official runs) |
+| Linux distribution | Ubuntu 26.04.1 LTS | recorded: `host.os` (45 official runs) |
+| Kernel | Linux 6.18.58.1-microsoft-standard-WSL2 | recorded: `host.kernel` (45 official runs) |
+| Power source | ac | recorded: `host.power_source` (45 official runs) |
+| Docker engine | 29.1.3 | recorded: `host.docker.server_version` (45 official runs) |
+| Docker Compose | 2.40.3 | recorded: `host.docker.compose_version` (45 official runs) |
+| k6 | k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64) | recorded: `run.k6_version` (45 official runs) |
+| PHP | 8.5.12 | recorded: `host.versions.php` (45 official runs) |
+| Laravel | Laravel Framework 13.42.0 | recorded: `host.versions.laravel` (45 official runs) |
+| PostgreSQL | 18.7(Debian18.7-1.pgdg13+2) | recorded: `host.versions.postgres` (45 official runs) |
+| PgBouncer | PgBouncer 1.26.1 | recorded: `host.versions.pgbouncer` (45 official runs) |
+| Redis (redis-queue) | 8.10.3 | recorded: `host.versions.redis_queue` (45 official runs) |
+| Redis (redis-cache) | 8.10.3 | recorded: `host.versions.redis_cache` (45 official runs) |
+| Reverb replicas | 1 | recorded: `host.versions.reverb_replicas` (45 official runs) |
+
+The CPU model stays `TODO(fill)` until the author confirms it. The `recorded` row is what `/proc/cpuinfo` reports inside WSL2 (`loadtests/scripts/host-info.sh`); compare it with the laptop's specification before replacing `TODO(fill)` in `scripts/bench-report.config.json`. k6 ran on the same host and shared its CPU with the stack.
+
+### Container budgets
+
+| Service | Configured CPU / memory | Source | In force during the official runs (`host.compose_limits`) | Same? |
+|---|---|---|---|---|
+| `app` | 2 CPU / 1g | `.env.docker.example` | 2 CPU / 3 GiB | **no** |
+| `horizon` | 1.5 CPU / 1280m | `.env.docker.example` | 1.5 CPU / 1280 MiB | yes |
+| `reverb` | 1 CPU / 512m | `.env.docker.example` | 1 CPU / 512 MiB | yes |
+| `scheduler` | 1 CPU / 512m | `.env.docker.example` | 1 CPU / 512 MiB | yes |
+| `postgres` | 2 CPU / 1g | `.env.docker.example` | 2 CPU / 1 GiB | yes |
+| `pgbouncer` | 0.5 CPU / 128m | `.env.docker.example` | 0.5 CPU / 128 MiB | yes |
+| `redis-queue` | 0.5 CPU / 384m | `.env.docker.example` | 0.5 CPU / 384 MiB | yes |
+| `redis-cache` | 0.5 CPU / 384m | `.env.docker.example` | 0.5 CPU / 384 MiB | yes |
+| `traefik` | 0.5 CPU / 256m | `.env.docker.example` | 0.5 CPU / 256 MiB | yes |
+| `mailpit` | 0.25 CPU / 128m | `.env.docker.example` | 0.25 CPU / 128 MiB | yes |
+| `k6` | 2 CPU / 1g | `.env.docker.example` | not recorded |  |
+
+"no" means the official runs used a local `.env.docker` value instead of the repository default; the result files are the authority for what ran. `not recorded` = the service had no container when `host-info.sh` ran (k6 runs as a one-off container).
+
+### Other settings
+
+| Setting | Variable | Configured | Source | During the official runs |
+|---|---|---|---|---|
+| Octane workers (app container) | `OCTANE_WORKERS` | 2 | `.env.docker.example` | 2 (recorded: `host.versions.octane_workers`) |
+| PgBouncer server pool (transaction mode) | `PGBOUNCER_POOL_SIZE` | 20 | `.env.docker.example` | not recorded in the result files |
+| redis-queue maxmemory (noeviction) | `REDIS_QUEUE_MAXMEMORY` | 300mb | `.env.docker.example` | not recorded in the result files |
+| redis-cache maxmemory (allkeys-lru) | `REDIS_CACHE_MAXMEMORY` | 256mb | `compose.yaml` default | not recorded in the result files |
+| Fake gateway decline rate | `PAYMENT_FAKE_FAILURE_RATE` | 0.02 | `.env.docker.example` | not recorded in the result files |
+| Fake gateway timeout rate | `PAYMENT_FAKE_TIMEOUT_RATE` | 0.01 | `.env.docker.example` | not recorded in the result files |
+<!-- bench-report:environment:end -->
+
+## Measurement debt
+
+<!-- bench-report:debt:begin -->
+_Generated by `make bench-report` from every line of `docs/` that still says `TODO(measure)`. A line leaves this list only when the document is updated from a result file copied to `docs/benchmarks/`; never type a number from memory._
+
+**37 open `TODO(measure)` lines in 14 files.** 13 more lines only define the marker or state a status and are not counted (patterns in `scripts/bench-report.config.json`).
+
+| Document | Open lines |
+|---|---|
+| [`docs/adr/0003-identity-jwt-refresh.md`](docs/adr/0003-identity-jwt-refresh.md) | 1 |
+| [`docs/adr/0004-catalog-cache-and-currency.md`](docs/adr/0004-catalog-cache-and-currency.md) | 1 |
+| [`docs/adr/0010-metrics-redis-db-and-cardinality.md`](docs/adr/0010-metrics-redis-db-and-cardinality.md) | 1 |
+| [`docs/adr/0011-zero-downtime-roll.md`](docs/adr/0011-zero-downtime-roll.md) | 1 |
+| [`docs/benchmarks/capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | 2 |
+| [`docs/catalog-delivery/README.md`](docs/catalog-delivery/README.md) | 1 |
+| [`docs/catalog-delivery/VALIDATION.md`](docs/catalog-delivery/VALIDATION.md) | 2 |
+| [`docs/chat-protocol.md`](docs/chat-protocol.md) | 2 |
+| [`docs/migration-policy.md`](docs/migration-policy.md) | 2 |
+| [`docs/observability.md`](docs/observability.md) | 1 |
+| [`docs/performance-notes.md`](docs/performance-notes.md) | 9 |
+| [`docs/queues.md`](docs/queues.md) | 3 |
+| [`docs/rate-limiting.md`](docs/rate-limiting.md) | 1 |
+| [`docs/runbook.md`](docs/runbook.md) | 10 |
+
+<details><summary>Every open line with the command that produces the missing value</summary>
+
+| File | Section | Open item (excerpt) | Command |
+|---|---|---|---|
+| [`0003-identity-jwt-refresh.md`](docs/adr/0003-identity-jwt-refresh.md) | Passwords, recovery and mail | Use env-tunable Argon2id, a local deny-list, 12–128 characters and no email local-part substring. No external compromised-password service is called. Unknown emails are checked against a … | no command on this line: see the document |
+| [`0004-catalog-cache-and-currency.md`](docs/adr/0004-catalog-cache-and-currency.md) | Consequences and pending evidence | All timing, index size, hit rate and write amplification: TODO(measure). | no command on this line: see the document |
+| [`0010-metrics-redis-db-and-cardinality.md`](docs/adr/0010-metrics-redis-db-and-cardinality.md) | Decision | 3. Memory budget (provisional, TODO(measure) with redis-cli -n 3 INFO memory after a make k6 s=smoke): | `make k6 s=smoke` |
+| [`0011-zero-downtime-roll.md`](docs/adr/0011-zero-downtime-roll.md) | Consequences | configuration, not measurements. TODO(measure): run a deploy under make zero-downtime-check and shorten them | `make zero-downtime-check` |
+| [`capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | Capacity hand-off to Task 11 (production compose and sizing) | 9 · Longest job runtime p99 (basis for Horizon stop_grace_period) · TODO(measure) · <run>.metrics.prom: histogram_quantile(0.99, ...) over the job runtime histogram, per job class (see … | `make k6-spike` |
+| [`capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | Notes for whoever fills this in | never for the latency numbers of the same run. TODO(measure). | no command on this line: see the document |
+| [`README.md`](docs/catalog-delivery/README.md) | تص� | نتیجه‌های اندازه‌گیری‌نشده TODO(measure) هستند. | no command on this line: see the document |
+| [`VALIDATION.md`](docs/catalog-delivery/VALIDATION.md) | What has NOT been run | 1,000,000-product scale · NOT RUN — TODO(measure) | `make loadtest-reset N=1000000` → `make k6-repeat TARGET=k6-catalog RUNS=3 RESET=0` |
+| [`VALIDATION.md`](docs/catalog-delivery/VALIDATION.md) | What has NOT been run | Actual EXPLAIN before/after · NOT RUN — TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`chat-protocol.md`](docs/chat-protocol.md) | Task 10: measuring the per-replica ceiling, delivery latency and reconnect storms | Same with two replicas (observed split, not assumed even) · TODO(measure) · make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500 · same keys, one entry per replica | `make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500` |
+| [`chat-protocol.md`](docs/chat-protocol.md) | Task 10: measuring the per-replica ceiling, delivery latency and reconnect storms | Delivery latency p95 across replicas (Redis pub/sub hop) · TODO(measure) · make k6-websocket-chat MODE=fanout REVERB_SCALE=2 · metrics.derived.delivery_p95_ms | `make k6-websocket-chat MODE=fanout REVERB_SCALE=2` |
+| [`migration-policy.md`](docs/migration-policy.md) | Backfills | Batch size and pause are TODO(measure) per table: start small and watch cl_waiting (SHOW POOLS) and | no command on this line: see the document |
+| [`migration-policy.md`](docs/migration-policy.md) | The checker | a judgement, not a measurement: TODO(measure) real row counts after launch | no command on this line: see the document |
+| [`observability.md`](docs/observability.md) | Following one request through metrics, logs and errors | TODO(measure): replace the id above with a real one from make obs-verify output (step 5 prints a line). | `make obs-verify` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | category + newest · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | price ascending · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | price descending · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | category + price · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | Persian trigram · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | primary image lookup · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | naive newest / OFFSET · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Result table (not yet measured) | naive ILIKE / price · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) · TODO(measure) | `make loadtest-reset N=100000` → `make explain-catalog LABEL=before` → `make explain-catalog LABEL=after` |
+| [`performance-notes.md`](docs/performance-notes.md) | Query shapes and index choices | (category_id, price_minor, id) WHERE status='active': category equality followed by price order and UUID tie-break. It is a candidate, not an automatically proven win. The real plan must … | `make loadtest-reset N=100000` → `make explain-catalog LABEL=after` |
+| [`queues.md`](docs/queues.md) | Database connections vs PgBouncer | GlitchTip web + worker + beat (glitchtip role) · provisional 5 to 10, direct to Postgres, own database · max_connections · TODO(measure): make psql -> select usename, count(*) from … | `make psql` |
+| [`queues.md`](docs/queues.md) | Horizon container budget | memory is PHP heap (memory_get_usage), not RSS. TODO(measure): RSS per worker with docker stats under | no command on this line: see the document |
+| [`queues.md`](docs/queues.md) | Horizon container budget | the Task 10 load, then tighten HORIZON_MEM_LIMIT or HORIZON_WORKER_MEMORY. TODO(measure): CPU need. | no command on this line: see the document |
+| [`rate-limiting.md`](docs/rate-limiting.md) | Memory cost of the sorted set | limit. TODO(measure): actual bytes per key under the current Redis version. | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 1. Assumptions | The measured p99 job runtime is TODO(measure) (capacity-handoff row 9: make k6-spike, then read the | `make k6-spike` |
+| [`runbook.md`](docs/runbook.md) | 6. Deploy | PgBouncer sv_active peak · TODO(measure): read "peaks during this deploy" in the deploy log, or /opt/aghigh/state/conn-budget-<sha>.log · row 4: peak 3 / 2 / 2 of pool 20 (spike, 3 runs) | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 6. Deploy | PgBouncer cl_waiting peak · TODO(measure): same · row 5: 0 / 0 / 0 | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 6. Deploy | Postgres client backends peak · TODO(measure): same · row 6: 9 / 9 / 9 (spike); max_connections was not read in that series | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 9. Backups and restore | Backup size and duration: TODO(measure): scripts/backup/backup.sh info after the first full backup. | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 9. Backups and restore | (backup_webhook_url, backup_mail_to). Restore duration: TODO(measure): the report prints it. | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 11.1 Redis full under `noeviction` (`redis-queue`) | (configuration); growth over 2 h is TODO(measure): make k6-soak DURATION=2h (row 3). | `make k6-soak DURATION=2h` |
+| [`runbook.md`](docs/runbook.md) | 11.4 WebSocket reconnect storm | were not measured: TODO(measure): make k6-websocket-chat MODE=ceiling REVERB_SCALE=2; reconnect behaviour: | `make k6-websocket-chat MODE=ceiling REVERB_SCALE=2` |
+| [`runbook.md`](docs/runbook.md) | 12. Reboot and engine upgrades | A reboot is downtime on a single node (duration TODO(measure): time reboot to the first 200 from /up). | no command on this line: see the document |
+| [`runbook.md`](docs/runbook.md) | 13. Sentry / GlitchTip | TODO(measure): make k6-metrics-overhead METRICS=traces-on with GlitchTip stopped. Only then raise the sample rate. | `make k6-metrics-overhead METRICS=traces-on` |
+
+</details>
+<!-- bench-report:debt:end -->
+
+## Documentation
+
+- [Limitations](docs/limitations.md)
+- [Benchmarks and the rules for official series](docs/benchmarks/README.md)
+- [Observability](docs/observability.md)
+- [Runbook](docs/runbook.md)
+
+The Results, Test environment and Measurement debt sections are generated by `make bench-report` from `docs/benchmarks/*.json`. Do not edit them by hand: `make docs-check` and CI fail when they are stale.
