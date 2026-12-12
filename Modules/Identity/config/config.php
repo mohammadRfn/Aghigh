@@ -8,6 +8,9 @@ $retired = json_decode((string) env('JWT_VERIFICATION_KEYS', '{}'), true, 512, J
 return [
     'name' => 'Identity',
     'frontend_url' => env('AUTH_FRONTEND_URL', 'http://localhost:5173'),
+    // When true, a browser (Accept: text/html) opening the e-mailed verify link is redirected to
+    // {frontend_url}/verify-email?status=success|invalid. JSON clients are unchanged.
+    'verify_redirect' => (bool) env('AUTH_VERIFY_REDIRECT', false),
     'jwt' => [
         'algorithm' => 'EdDSA', // Pinned server-side, never negotiated from a token.
         'issuer' => env('JWT_ISSUER', 'http://localhost:8000'),

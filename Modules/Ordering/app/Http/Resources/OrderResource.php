@@ -26,6 +26,7 @@ final class OrderResource extends JsonResource
             'version' => $order->version,
             'items' => $order->items->map(fn (OrderItem $item): array => [
                 'product_id' => $item->product_id,
+                'product_name' => $item->product_name,
                 'quantity' => $item->quantity,
                 'unit_price_minor' => $item->unit_price_minor,
                 'line_total_minor' => $item->line_total_minor,

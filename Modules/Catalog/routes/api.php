@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Catalog\Http\Controllers\AdminCategoryController;
 use Modules\Catalog\Http\Controllers\AdminProductController;
+use Modules\Catalog\Http\Controllers\AdminProductIndexController;
 use Modules\Catalog\Http\Controllers\CategoryController;
 use Modules\Catalog\Http\Controllers\NaiveProductController;
 use Modules\Catalog\Http\Controllers\ProductController;
@@ -22,6 +23,7 @@ Route::middleware('throttle.sliding:public-catalog')->group(function (): void {
 });
 
 Route::prefix('admin')->middleware([AdminHeaders::class, 'auth:api', 'throttle.sliding:admin'])->name('catalog.admin.')->group(function (): void {
+    Route::get('products', AdminProductIndexController::class)->name('products.index');
     Route::post('products', [AdminProductController::class, 'store'])->name('products.store');
     Route::patch('products/{id}', [AdminProductController::class, 'update'])->whereUuid('id')->name('products.update');
     Route::get('products/{id}', [AdminProductController::class, 'show'])->whereUuid('id')->name('products.show');

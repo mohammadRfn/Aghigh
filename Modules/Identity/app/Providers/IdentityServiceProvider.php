@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Modules\Identity\Auth\JwtGuard;
 use Modules\Identity\Console\JwtKeys;
 use Modules\Identity\Console\LoadtestSeedUsers;
+use Modules\Identity\Console\MakeStaffUser;
 use Modules\Identity\Console\PruneTokens;
 use Modules\Identity\Contracts\CurrentUser;
 use Modules\Identity\Contracts\UserDirectory;
@@ -27,7 +28,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
     protected array $providers = [EventServiceProvider::class, RouteServiceProvider::class];
 
-    protected array $commands = [JwtKeys::class, PruneTokens::class, LoadtestSeedUsers::class];
+    protected array $commands = [JwtKeys::class, PruneTokens::class, LoadtestSeedUsers::class, MakeStaffUser::class];
 
     public function register(): void
     {

@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
  * @property int $unit_price_minor
  * @property string $currency
  * @property int $line_total_minor
+ * @property string|null $product_name
  */
 final class OrderItem extends Model
 {
@@ -26,7 +27,7 @@ final class OrderItem extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['id', 'order_id', 'product_id', 'quantity', 'unit_price_minor', 'currency', 'line_total_minor'];
+    protected $fillable = ['id', 'order_id', 'product_id', 'quantity', 'unit_price_minor', 'currency', 'line_total_minor', 'product_name'];
 
     protected $casts = ['quantity' => 'integer', 'unit_price_minor' => 'integer', 'line_total_minor' => 'integer'];
 
