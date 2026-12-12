@@ -19,6 +19,10 @@ final class ChatKeys
 
     public const PRESENCE_AGENTS = 'chat:presence:agents';    // ZSET, support agents only
 
+    public const LOBBY_SEQ = 'chat:lobby:seq';                // STRING counter, next lobby message seq
+
+    public const LOBBY_MESSAGES = 'chat:lobby:messages';      // ZSET member = message JSON, score = seq (capped)
+
     public static function connections(string $userId): string
     {
         return 'chat:conn:'.$userId;                           // ZSET member = socket_id, score = last seen ms

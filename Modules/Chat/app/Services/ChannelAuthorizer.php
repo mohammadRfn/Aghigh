@@ -47,6 +47,19 @@ final class ChannelAuthorizer
         return $this->admit($actor, 'agents.queue');
     }
 
+    /** `private-lobby`: any signed-in user (customer, agent, admin), under the same per-user connection cap. */
+    public function lobby(): bool
+    {
+        $actor = $this->actor();
+        if ($actor === null) {
+            ChatLog::channelDenied(null, 'lobby', 'forbidden');
+
+            return false;
+        }
+
+        return $this->admit($actor, 'lobby');
+    }
+
     private function admit(CurrentUser $actor, string $channel): bool
     {
         $socketId = request()->input('socket_id');

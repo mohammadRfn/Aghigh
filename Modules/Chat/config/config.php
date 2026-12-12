@@ -16,6 +16,14 @@ return [
     // Counted in characters (mb_strlen after trim), not bytes. See docs/chat-protocol.md "Size arithmetic".
     'body_max_chars' => (int) env('CHAT_BODY_MAX_CHARS', 2000),
 
+    // Public lobby (docs/lobby.md): ephemeral, Redis only. Values are configuration, not measurements.
+    'lobby' => [
+        'body_max_chars' => 500,
+        'keep' => 200, // newest messages kept
+        'default_limit' => 50,
+        'max_limit' => 200,
+    ],
+
     'messages' => [
         'default_limit' => (int) env('CHAT_MESSAGES_DEFAULT_LIMIT', 50),
         'max_limit' => 200, // hard maximum: a larger `limit` is rejected with 422, never clamped

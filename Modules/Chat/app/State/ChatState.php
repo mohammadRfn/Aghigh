@@ -63,4 +63,16 @@ interface ChatState
     public function connectionRefresh(string $userId, string $socketId, int $ttlMs, int $nowMs): bool;
 
     public function connectionCount(string $userId, int $ttlMs, int $nowMs): int;
+
+    /** INCR: the next public lobby sequence number (1, 2, ...). */
+    public function lobbyNextSeq(): int;
+
+    /** Stores one lobby message (JSON) under its seq and drops everything but the newest $cap messages. */
+    public function lobbyStore(int $seq, string $json, int $cap): void;
+
+    /** @return list<string> JSON messages with seq > $afterSeq, ascending, at most $limit */
+    public function lobbyAfter(int $afterSeq, int $limit): array;
+
+    /** @return list<string> the newest $limit JSON messages, ascending */
+    public function lobbyTail(int $limit): array;
 }

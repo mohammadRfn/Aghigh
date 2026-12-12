@@ -17,10 +17,41 @@ final class InMemoryChatState implements ChatState
     /** @var array<string, array{0: string, 1: float}> strings: key => [value, expires at (s, 0 = never)] */
     private array $strings = [];
 
+    private int $lobbySeq = 0;
+
+    /** @var array<int, string> lobby messages: seq => JSON, ascending */
+    private array $lobby = [];
+
     public function flush(): void
     {
         $this->zsets = [];
         $this->strings = [];
+        $this->lobbySeq = 0;
+        $this->lobby = [];
+    }
+
+    public function lobbyNextSeq(): int
+    {
+        return ++$this->lobbySeq;
+    }
+
+    public function lobbyStore(int $seq, string $json, int $cap): void
+    {
+        $this->lobby[$seq] = $json;
+        ksort($this->lobby);
+        $this->lobby = array_slice($this->lobby, -max(1, $cap), null, true);
+    }
+
+    public function lobbyAfter(int $afterSeq, int $limit): array
+    {
+        $rows = array_filter($this->lobby, static fn (int $seq): bool => $seq > $afterSeq, ARRAY_FILTER_USE_KEY);
+
+        return array_values(array_slice($rows, 0, max(1, $limit), true));
+    }
+
+    public function lobbyTail(int $limit): array
+    {
+        return array_values(array_slice($this->lobby, -max(1, $limit), null, true));
     }
 
     public function queueAdd(string $conversationId, int $scoreMs): bool

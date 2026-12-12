@@ -189,6 +189,32 @@ final class RedisChatState implements ChatState
         return (int) $this->client()->zCount(ChatKeys::connections($userId), '('.($nowMs - $ttlMs), '+inf');
     }
 
+    public function lobbyNextSeq(): int
+    {
+        return (int) $this->client()->incr(ChatKeys::LOBBY_SEQ);
+    }
+
+    public function lobbyStore(int $seq, string $json, int $cap): void
+    {
+        $client = $this->client();
+        $client->zAdd(ChatKeys::LOBBY_MESSAGES, $seq, $json);
+        $client->zRemRangeByRank(ChatKeys::LOBBY_MESSAGES, 0, -(max(1, $cap) + 1));
+    }
+
+    public function lobbyAfter(int $afterSeq, int $limit): array
+    {
+        $rows = $this->client()->zRangeByScore(ChatKeys::LOBBY_MESSAGES, '('.$afterSeq, '+inf', ['limit' => [0, max(1, $limit)]]);
+
+        return is_array($rows) ? array_values(array_map('strval', $rows)) : [];
+    }
+
+    public function lobbyTail(int $limit): array
+    {
+        $rows = $this->client()->zRange(ChatKeys::LOBBY_MESSAGES, -max(1, $limit), -1);
+
+        return is_array($rows) ? array_values(array_map('strval', $rows)) : [];
+    }
+
     private function client(): Redis
     {
         $client = $this->redis->connection($this->connection)->client();
