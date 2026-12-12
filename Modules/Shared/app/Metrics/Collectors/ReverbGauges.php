@@ -32,25 +32,40 @@ final class ReverbGauges
         private readonly float $timeoutSeconds,
     ) {}
 
-    public function collect(CollectorRegistry $registry): void
+    /**
+     * The cached Reverb answer, shared by the scrape and the live status panel. null = Reverb is not configured
+     * (tests, BROADCAST_CONNECTION=null): no samples at all.
+     *
+     * @return array{up: bool, connections?: int, error?: string}|null
+     */
+    public function snapshot(): ?array
     {
         $config = config('broadcasting.connections.reverb');
         if (config('broadcasting.default') !== 'reverb' || ! is_array($config)) {
-            return; // not configured (tests, BROADCAST_CONNECTION=null): no samples at all
+            return null;
         }
         $key = (string) ($config['key'] ?? '');
         $secret = (string) ($config['secret'] ?? '');
         $appId = (string) ($config['app_id'] ?? '');
         if ($key === '' || $secret === '' || $appId === '') {
+            return null;
+        }
+
+        /** @var array{up: bool, connections?: int, error?: string} */
+        return $this->cache->remember(self::CACHE_KEY, $this->ttlSeconds, fn (): array => $this->fetch($key, $secret, $appId, (array) ($config['options'] ?? [])));
+    }
+
+    public function collect(CollectorRegistry $registry): void
+    {
+        $result = $this->snapshot();
+        if ($result === null) {
             return;
         }
 
-        $result = $this->cache->remember(self::CACHE_KEY, $this->ttlSeconds, fn (): array => $this->fetch($key, $secret, $appId, (array) ($config['options'] ?? [])));
-
         $registry->getOrRegisterGauge('', Names::SCRAPE_REVERB_UP, 'Whether the last signed GET /apps/{id}/connections call to Reverb succeeded within the timeout (1) or not (0).')
-            ->set(($result['up'] ?? false) === true ? 1.0 : 0.0);
+            ->set($result['up'] ? 1.0 : 0.0);
 
-        if (($result['up'] ?? false) === true && is_numeric($result['connections'] ?? null)) {
+        if ($result['up'] && is_numeric($result['connections'] ?? null)) {
             $registry->getOrRegisterGauge('', Names::SCRAPE_REVERB_CONNECTIONS, 'Connections reported by Reverb\'s Pusher API (GET /apps/{id}/connections); observed to count channel-subscribed connections, not all open sockets. Merged across replicas when REVERB_SCALING_ENABLED, local only otherwise.')
                 ->set((float) $result['connections']);
         }

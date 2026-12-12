@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Chat\Http\Controllers\ConversationController;
+use Modules\Chat\Http\Controllers\LobbyController;
 use Modules\Chat\Http\Controllers\MessageController;
 use Modules\Chat\Http\Controllers\PresenceController;
 use Modules\Chat\Http\Controllers\SupportQueueController;
@@ -43,4 +44,10 @@ Route::middleware([NoStore::class, 'auth:api'])->name('chat.')->group(function (
         ->middleware('throttle.sliding:chat-heartbeat')->name('presence.heartbeat');
     Route::get('presence', [PresenceController::class, 'show'])
         ->middleware('throttle.sliding:chat-heartbeat')->name('presence.show');
+
+    // Public lobby: one site-wide room for every signed-in user (docs/lobby.md).
+    Route::get('lobby/messages', [LobbyController::class, 'index'])
+        ->middleware('throttle.sliding:chat-read')->name('lobby.messages.index');
+    Route::post('lobby/messages', [LobbyController::class, 'store'])
+        ->middleware('throttle.sliding:lobby-messages')->name('lobby.messages.store');
 });

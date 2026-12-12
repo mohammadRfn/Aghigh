@@ -18,6 +18,12 @@ Broadcast::channel(
 );
 
 Broadcast::channel(
+    'lobby',
+    fn (mixed $user): bool => app(ChannelAuthorizer::class)->lobby(),
+    ['guards' => ['api']],
+);
+
+Broadcast::channel(
     'agents.queue',
     fn (mixed $user): bool => app(ChannelAuthorizer::class)->agentsQueue(),
     ['guards' => ['api']],

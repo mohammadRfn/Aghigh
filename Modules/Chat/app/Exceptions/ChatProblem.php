@@ -39,6 +39,11 @@ final class ChatProblem extends RuntimeException implements ProblemException, Pr
         return new self('The conversation is closed.', 409, 'conversation-closed');
     }
 
+    public static function unavailable(): self
+    {
+        return new self('The lobby is temporarily unavailable.', 503, 'lobby-unavailable', [], ['Retry-After' => '5']);
+    }
+
     public function problemStatus(): int
     {
         return $this->status;

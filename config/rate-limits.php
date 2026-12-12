@@ -73,6 +73,10 @@ return [
         'chat-heartbeat' => ['limit' => (int) env('CHAT_HEARTBEAT_RATE', 12), 'window' => 60, 'by' => 'user', 'driver' => 'laravel', 'fail' => 'open'],
         'chat-read' => ['limit' => (int) env('CHAT_READ_RATE', 120), 'window' => 60, 'by' => 'user', 'driver' => 'laravel', 'fail' => 'open'],
         'chat-claim' => ['limit' => (int) env('CHAT_CLAIM_RATE', 60), 'window' => 60, 'by' => 'user', 'driver' => 'laravel', 'fail' => 'closed'],
+        // Public lobby (docs/lobby.md): one site-wide room. Posts fail closed (abuse control), reads reuse chat-read.
+        'lobby-messages' => ['limit' => (int) env('LOBBY_MESSAGES_RATE', 20), 'window' => 60, 'by' => 'user', 'driver' => 'laravel', 'fail' => 'closed'],
+        // GET /api/v1/status/live: public, read-only, aggregated and cached server-side. One panel polls every 2 s (30/min).
+        'status-live' => ['limit' => (int) env('STATUS_LIVE_RATE', 90), 'window' => 60, 'by' => 'ip', 'driver' => 'laravel', 'fail' => 'open'],
 
         // ---- public catalog (per IP). Reads are cached and harmless: fail OPEN.
         // GET /api/v1/products, /api/v1/products/{identifier}, /api/v1/categories
