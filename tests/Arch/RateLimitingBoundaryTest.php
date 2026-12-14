@@ -18,7 +18,7 @@ arch('limiter backends are not used directly by feature modules')
     ->toOnlyBeUsedIn(['Modules\Shared\Providers', 'Modules\Shared\RateLimiting']);
 
 arch('feature modules never talk to a limiter engine directly (only through throttle.sliding / the contracts)')
-    ->expect(['Modules\Identity', 'Modules\Catalog', 'Modules\Inventory', 'Modules\Ordering', 'Modules\Payment', 'Modules\Chat', 'Modules\Notification', 'App'])
+    ->expect(['Modules\Identity', 'Modules\Catalog', 'Modules\Inventory', 'Modules\Ordering', 'Modules\Payment', 'Modules\Chat', 'Modules\Notification', 'Modules\Ticketing', 'App'])
     ->not->toUse(['Illuminate\Support\Facades\RateLimiter', 'Illuminate\Cache\RateLimiter', 'Illuminate\Cache\RateLimiting\Limit']);
 
 // Client IP comes from Request::ip() through TrustProxies only: nobody reads the forwarded header by hand.

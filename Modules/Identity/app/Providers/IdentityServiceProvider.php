@@ -14,8 +14,10 @@ use Modules\Identity\Console\LoadtestSeedUsers;
 use Modules\Identity\Console\MakeStaffUser;
 use Modules\Identity\Console\PruneTokens;
 use Modules\Identity\Contracts\CurrentUser;
+use Modules\Identity\Contracts\StaffDirectory;
 use Modules\Identity\Contracts\UserDirectory;
 use Modules\Identity\Models\User;
+use Modules\Identity\Services\StaffDirectoryService;
 use Modules\Identity\Services\Tokens;
 use Modules\Identity\Services\UserDirectoryService;
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -34,6 +36,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     {
         parent::register();
         $this->app->bind(UserDirectory::class, UserDirectoryService::class);
+        $this->app->bind(StaffDirectory::class, StaffDirectoryService::class);
         $this->app->scoped(CurrentUser::class, static function (): CurrentUser {
             $user = request()->user('api');
             if (! $user instanceof User) {

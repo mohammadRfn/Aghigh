@@ -6,5 +6,6 @@
     "Ordering": true,
     "Payment": true,
     "Chat": true,
-    "Notification": true
+    "Notification": true,
+    "Ticketing": true
 }
