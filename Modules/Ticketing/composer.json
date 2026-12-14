@@ -1,0 +1,30 @@
+{
+    "name": "aghigh/ticketing",
+    "description": "",
+    "authors": [
+        {
+            "name": "Mohammad",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Ticketing\\": "app/",
+            "Modules\\Ticketing\\Database\\Factories\\": "database/factories/",
+            "Modules\\Ticketing\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Ticketing\\Tests\\": "tests/"
+        }
+    }
+}

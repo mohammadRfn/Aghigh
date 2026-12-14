@@ -9,6 +9,7 @@ use Modules\Chat\Jobs\SweepSupportQueue;
 use Modules\Ordering\Jobs\ExpireReservations;
 use Modules\Shared\Jobs\RelayOutbox;
 use Modules\Shared\Queue\Queues;
+use Modules\Ticketing\Jobs\CloseStaleResolvedTickets;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -28,3 +29,8 @@ Schedule::job(new RelayOutbox, Queues::DEFAULT)->everyTenSeconds()
 // flushed Redis). The job also holds a mutex on the `state` store (WithoutOverlappingOnState).
 Schedule::job(new SweepSupportQueue, Queues::DEFAULT)->everyMinute()
     ->name('chat:sweep-support-queue')->onOneServer()->withoutOverlapping();
+
+// Ticketing: close resolved tickets the requester never answered (config ticketing.auto_close_resolved_after_days).
+// The job holds a mutex on the `state` store and is idempotent; the next run is the retry.
+Schedule::job(new CloseStaleResolvedTickets, Queues::DEFAULT)->hourly()
+    ->name('ticketing:close-stale-resolved')->onOneServer()->withoutOverlapping();

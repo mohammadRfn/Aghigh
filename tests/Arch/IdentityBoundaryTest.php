@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-it('exposes only CurrentUser and UserDirectory to other feature modules', function (): void {
-    $allowed = ['Modules\\Identity\\Contracts\\CurrentUser', 'Modules\\Identity\\Contracts\\UserDirectory'];
+it('exposes only CurrentUser, UserDirectory and StaffDirectory to other feature modules', function (): void {
+    $allowed = [
+        'Modules\\Identity\\Contracts\\CurrentUser',
+        'Modules\\Identity\\Contracts\\UserDirectory',
+        'Modules\\Identity\\Contracts\\StaffDirectory',
+        'Modules\\Identity\\Contracts\\StaffMember',
+    ];
     $violations = [];
 
     foreach (glob(dirname(__DIR__, 2).'/Modules/*', GLOB_ONLYDIR) ?: [] as $directory) {

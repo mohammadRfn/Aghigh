@@ -10,7 +10,7 @@ Everything runs in Docker: use `make up`, `make test`, `make lint`, `make stan`,
 Do NOT run `composer require laravel/boost` or `boost:install`.
 
 ## Modules (nwidart, `Modules/*`)
-Shared (kernel), Identity, Catalog, Inventory, Ordering, Payment, Chat, Notification.
+Shared (kernel), Identity, Catalog, Inventory, Ordering, Payment, Chat, Notification, Ticketing.
 - A module may use another module only through its Contracts, Events and DTOs.
   Never import another module's Models, Http, Actions, Jobs, Listeners, Policies, Providers, Exceptions.
   `tests/Arch/ModulesTest.php` enforces this. Shared must not depend on feature modules.
@@ -190,6 +190,18 @@ JSON on stdout, channels `app`, `security`, `audit`, `slow_query`. Sensitive key
 - Backups: pgBackRest in `docker/postgres/Dockerfile`, off-server encrypted repository, `scripts/backup/*`, systemd
   timers from the Ansible role `app`. GlitchTip runs on its own Postgres in production and is not backed up.
 - Host setup is `ansible/` (idempotent). Runbook, assumptions and everything `UNTESTED`: `docs/runbook.md`.
+
+## Ticketing (support tickets, docs/ticketing.md)
+- Module `Ticketing`: customers and administrators open tickets for the support team; support agents and administrators work them.
+  Statuses `open` -> `pending` (waiting for the requester) -> `resolved` -> `closed` (final); priorities low..urgent; either side may close.
+  Live chat (Chat module) is a separate product and is unchanged.
+- Identity access only through `CurrentUser`, `UserDirectory` and `StaffDirectory` (assignee lookup and picker).
+  `TicketPolicy` decides everything: whoever opened a ticket acts as requester on it, even an admin; internal notes and
+  internal events never reach the requester (`is_internal`).
+- `tickets.last_seq` is allocated with `UPDATE ... RETURNING` inside the writing transaction (gapless, like Chat); ticket
+  numbers come from `ticket_counters`. Creation and replies are idempotent (`client_request_id`, `client_message_id`).
+- Limiters `ticket-read` (open), `ticket-create`, `ticket-reply`, `ticket-manage` (closed). The only scheduled work is
+  `CloseStaleResolvedTickets` (hourly, pushed as a job on `default`).
 
 ## Workflow
 One branch per task (`feat/<task>`), conventional commits. Before finishing: `make lint stan test test-int` green.
