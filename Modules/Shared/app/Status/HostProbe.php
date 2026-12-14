@@ -11,7 +11,9 @@ namespace Modules\Shared\Status;
 final class HostProbe
 {
     /**
-     * @return array{cpu: array{load1: float|null, cores: float|null, pct: float|null}, memory: array{used_mb: int, limit_mb: int, pct: float}|null}
+     * `cpu.pct` is not here: it needs two samples over time (see cpuSample() and cpuPercent(), used by LiveStatus).
+     *
+     * @return array{cpu: array{load1: float|null, cores: float|null}, memory: array{used_mb: int, limit_mb: int, pct: float}|null}
      */
     public static function snapshot(): array
     {
@@ -23,10 +25,50 @@ final class HostProbe
             'cpu' => [
                 'load1' => $load1,
                 'cores' => $cores,
-                'pct' => $load1 !== null && $cores !== null && $cores > 0.0 ? round($load1 / $cores * 100, 1) : null,
             ],
             'memory' => self::memory(),
         ];
+    }
+
+    /** `usage_usec` (total CPU time of the cgroup, microseconds) from cgroup v2 cpu.stat. */
+    public static function parseCpuUsageUsec(string $raw): ?int
+    {
+        return preg_match('/^usage_usec\s+(\d+)\s*$/m', $raw, $match) === 1 ? (int) $match[1] : null;
+    }
+
+    /**
+     * One reading of this container's CPU time. Null when cgroup v2 cpu.stat is unreadable (v1, no cgroup): then there
+     * is no honest number. /proc/loadavg would be the load of the whole host, not of this container.
+     *
+     * @return array{t: float, usec: int}|null
+     */
+    public static function cpuSample(): ?array
+    {
+        $raw = self::read('/sys/fs/cgroup/cpu.stat');
+        $usec = $raw === null ? null : self::parseCpuUsageUsec($raw);
+
+        return $usec === null ? null : ['t' => microtime(true), 'usec' => $usec];
+    }
+
+    /**
+     * Pure: CPU utilisation of the container in percent of its cores between two samples (100 = every core busy).
+     * Null without both samples, without cores, for a window < 0.5 s or > 120 s, or when the counter went backwards.
+     *
+     * @param  array{t: float, usec: int}|null  $previous
+     * @param  array{t: float, usec: int}|null  $current
+     */
+    public static function cpuPercent(?array $previous, ?array $current, ?float $cores): ?float
+    {
+        if ($previous === null || $current === null || $cores === null || $cores <= 0.0) {
+            return null;
+        }
+        $seconds = $current['t'] - $previous['t'];
+        $used = $current['usec'] - $previous['usec'];
+        if ($seconds < 0.5 || $seconds > 120.0 || $used < 0) {
+            return null;
+        }
+
+        return round(min(100.0, $used / ($seconds * 1_000_000 * $cores) * 100), 1);
     }
 
     /** "max 100000" = no quota (null); "200000 100000" = 2 cores. */
