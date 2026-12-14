@@ -29,6 +29,8 @@ final class LiveStatus
 
     private const PREVIOUS_KEY = 'status:http:previous';
 
+    private const PREVIOUS_CPU_KEY = 'status:cpu:previous';
+
     public function __construct(
         private readonly MetricsStore $metrics,
         private readonly QueueMetrics $queues,
@@ -50,7 +52,7 @@ final class LiveStatus
 
         return [
             'collected_at' => now()->utc()->format('Y-m-d\TH:i:s.v\Z'),
-            'cpu' => $host['cpu'],
+            'cpu' => $host['cpu'] + ['pct' => $this->cpuPercent($host['cpu']['cores'])],
             'memory' => $host['memory'],
             'latency' => [
                 'redis_ms' => $this->timed(fn () => $this->redis->connection('state')->command('ping')),
@@ -60,6 +62,32 @@ final class LiveStatus
             'queue' => $this->queue(),
             'websocket' => $this->websocket(),
         ];
+    }
+
+    /** Utilisation of this container between the previous and the current cpu.stat sample (same window rule as http). */
+    private function cpuPercent(?float $cores): ?float
+    {
+        $current = HostProbe::cpuSample();
+        if ($current === null) {
+            return null;
+        }
+        $previous = null;
+        try {
+            $stored = Cache::store('state')->get(self::PREVIOUS_CPU_KEY);
+            $previous = is_array($stored) && isset($stored['t'], $stored['usec']) ? $stored : null;
+        } catch (Throwable) {
+            // no previous sample: no percentage in this window
+        }
+        if ($previous === null || $current['t'] - (float) $previous['t'] >= 1.0) {
+            try {
+                Cache::store('state')->put(self::PREVIOUS_CPU_KEY, $current, 300);
+            } catch (Throwable) {
+                // best effort
+            }
+        }
+
+        /** @var array{t: float, usec: int}|null $previous */
+        return HostProbe::cpuPercent($previous, $current, $cores);
     }
 
     private function timed(callable $probe): ?float

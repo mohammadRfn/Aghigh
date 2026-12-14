@@ -24,7 +24,8 @@ the WebSocket layer are. Both exist to make the system's behaviour visible; neit
 
 | key | source | null when |
 |---|---|---|
-| `cpu.load1/cores/pct` | `sys_getloadavg()`, cgroup `cpu.max` or `/proc/cpuinfo` | unreadable. `pct` = load1 / cores (a load average, not utilisation) |
+| `cpu.load1/cores` | `sys_getloadavg()` (load of the whole host, informational), cgroup `cpu.max` or `/proc/cpuinfo` | unreadable |
+| `cpu.pct` | delta of `usage_usec` in cgroup v2 `cpu.stat` between two samples, divided by wall time x `cores` (this container only, 100 = all its cores busy) | no cgroup v2 `cpu.stat`, no previous sample, window < 0.5 s or > 120 s, counter reset |
 | `memory.used_mb/limit_mb/pct` | cgroup v2/v1 of the container, else `/proc/meminfo` | unreadable |
 | `latency.redis_ms/database_ms` | one `PING` on `state`, one `select 1` through PgBouncer | the probe failed |
 | `http.rps/error_rate/p95_ms` | delta of `aghigh_http_requests_total` and the duration histogram between two samples | no previous sample, window < 0.5 s or > 120 s, counter reset, metrics driver `null` |
