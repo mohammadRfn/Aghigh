@@ -47,4 +47,4 @@ Admin responses, including rendered failures, send `private, no-store`. The naiv
 - Category moves use a PostgreSQL transaction advisory lock, independent of Redis lease duration. No session advisory locks, cross-module foreign keys or session middleware.
 - Image ofMany uses UUID text aggregation and casts back on Postgres, since PostgreSQL has no min(uuid). This is internal to Catalog and has an integration regression test.
 - All timing, index size, hit rate and write amplification: TODO(measure).
-- PHPUnit/Pest, Pint, Larastan, real concurrency and CI: not executed in the delivery environment. See docs/catalog-delivery/VALIDATION.md.
+- Delivery-time note (obsolete): the first delivery package could not run Pest, Pint, Larastan or CI. Catalog was merged in PR #14 and its tests are part of the suites CI runs. Still unmeasured: query plans before and after the index migration and the 1,000,000-product scale (docs/performance-notes.md).

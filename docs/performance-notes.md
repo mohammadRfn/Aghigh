@@ -110,3 +110,5 @@ the three runs). Both endpoints get the same query set and page depth (`run.para
 the comparison is naive vs optimized on identical requests. Only this relative comparison is meaningful: absolute
 numbers belong to the machine in `host`. For the 1,000,000-product row repeat with `N=1000000`.
 Copy the curated result files to `docs/benchmarks/` before writing any number into this file.
+
+- 1,000,000-product scale: TODO(measure) `make loadtest-reset N=1000000` then `make k6-repeat TARGET=k6-catalog RUNS=3 RESET=0`.
