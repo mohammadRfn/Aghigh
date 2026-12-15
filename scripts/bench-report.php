@@ -648,7 +648,7 @@ final class Debt
                 }
                 $heading = '';
                 $fence = false;
-                foreach (preg_split('/\R/', (string) file_get_contents($abs)) ?: [] as $i => $line) {
+                foreach (preg_split('/\R/u', (string) file_get_contents($abs)) ?: [] as $i => $line) {
                     if (preg_match('/^\s*(```|~~~)/', $line) === 1) {
                         $fence = ! $fence;
 
