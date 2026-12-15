@@ -331,9 +331,7 @@
     ],
     "fallbacks": [
       {"file": "docs/performance-notes.md", "heading": "Result table", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=before", "make explain-catalog LABEL=after"]},
-      {"file": "docs/performance-notes.md", "heading": "Query shapes", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=after"]},
-      {"file": "docs/catalog-delivery/VALIDATION.md", "heading": "", "match": "/1,000,000/", "commands": ["make loadtest-reset N=1000000", "make k6-repeat TARGET=k6-catalog RUNS=3 RESET=0"]},
-      {"file": "docs/catalog-delivery/VALIDATION.md", "heading": "", "match": "/EXPLAIN/", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=before", "make explain-catalog LABEL=after"]}
+      {"file": "docs/performance-notes.md", "heading": "Query shapes", "commands": ["make loadtest-reset N=100000", "make explain-catalog LABEL=after"]}
     ]
   }
 }
