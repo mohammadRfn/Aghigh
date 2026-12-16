@@ -1,6 +1,6 @@
 # ADR 0003: Identity, asymmetric JWTs and rotating refresh families
 
-Status: proposed — implementation supplied; target-container validation is pending.
+Status: accepted. Merged in Task 3 (PRs #8 to #13). The Unit, Feature and Concurrency suites of the Identity module run in CI: `quality` (Pint, PHPStan, `Unit,Feature,Arch`) and `integration` (`Concurrency`).
 
 ## Context
 
@@ -52,4 +52,4 @@ For valid UUID routes: anonymous => 401. Authenticated non-admin cross-user read
 
 ## Evidence and limitations
 
-Feature and real-process tests are supplied in `Modules/Identity/tests/`. The concurrency helper starts 20 real PHP processes behind a ready/start barrier, never a sequential simulation. No test pass, latency, throughput, coverage percentage, CI success or production readiness is claimed. See `docs/identity-delivery/VALIDATION.md`.
+Unit, Feature and real-process tests live in `Modules/Identity/tests/`. The concurrency helper starts 20 real PHP processes behind a ready/start barrier, never a sequential simulation. They run in CI (see the status line). No coverage percentage or production readiness is claimed here.
