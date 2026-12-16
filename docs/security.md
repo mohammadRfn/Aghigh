@@ -1,6 +1,6 @@
 # OWASP API Security Top 10 (2023): Identity control map
 
-Scope: the Task 3 source implementation in this package. **Tests are supplied but have not been run in the target PHP 8.5 / Docker stack.** “Present” below describes source, not proven effectiveness or project-wide compliance. The release must not be represented as OWASP-certified, CI-green, benchmarked or production-ready.
+Scope: the Identity module as merged in Task 3 (PRs #8 to #13). Its Unit, Feature and Concurrency suites run in CI on every push and pull request. "Present" below describes implemented controls, not proven effectiveness or project-wide compliance. The project must not be represented as OWASP-certified, benchmarked for capacity or production-ready.
 
 | Risk | Present control and evidence | Remaining scope |
 | --- | --- | --- |
