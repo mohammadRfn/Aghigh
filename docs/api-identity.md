@@ -1,6 +1,6 @@
 # Identity API reference
 
-Base path: `/api/v1`. Errors use RFC 9457 `application/problem+json`. Send `Accept: application/json`. This reference describes the included Laravel source, **not** a live API in the delivery workspace. Scramble discovers the module routes at `/docs/api` after installation; inspect that generated output before release.
+Base path: `/api/v1`. Errors use RFC 9457 `application/problem+json`. Send `Accept: application/json`. This reference describes the Identity module's routes. Scramble discovers them at `/docs/api`; inspect that generated output before release.
 
 | Method | Path | Success | Requirement |
 | --- | --- | --- | --- |

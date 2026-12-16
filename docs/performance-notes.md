@@ -30,7 +30,7 @@ Start from the fresh-seed sequence above so the index migration is in the last a
 - `make migrate` recreates query indexes concurrently (outside a transaction). It does not drop data or recreate base tables. The migration retries invalid concurrent index builds by dropping only the invalid index first.
 - `make explain-catalog LABEL=after` saves the second raw plan set. ANALYZE is run again by the SQL script.
 - Label both files with CPU/RAM/storage/container resource limits as well; `uname` alone is not a hardware description. Record warm/cold buffer conditions, row count, image count, PostgreSQL version/settings, date and git commit. Repeat each run, do not cherry-pick a single winner.
-- Keep the app cache out of SQL comparisons. If measuring HTTP separately, distinguish DB cold/warm, payload cold/fresh/stale, q cache bypass, network latency and framework overhead. The workspace's Next.js preview is NOT a Laravel benchmark.
+- Keep the app cache out of SQL comparisons. If measuring HTTP separately, distinguish DB cold/warm, payload cold/fresh/stale, q cache bypass, network latency and framework overhead.
 
 ### Result table (not yet measured)
 
