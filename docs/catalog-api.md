@@ -67,4 +67,4 @@ Admin: Cache-Control: private, no-store. Naive: Cache-Control: no-store. X-Reque
 
 `curl -i 'http://localhost:8000/api/v1/_bench/naive/products?per_page=5&sort=price_asc'`
 
-For admin routes, obtain a real admin access token through Task 3. Do not paste access tokens into logs, committed curl files or this delivery workspace. The workspace explorer is an explicitly separate Next.js/PostgreSQL contract preview, not the Laravel runtime.
+For admin routes, obtain a real admin access token from the Identity module (see `api-identity.md`). Do not paste access tokens into logs or committed curl files.

@@ -2,12 +2,12 @@
 
 ## Evidence status
 
-No Laravel/PHP/Docker/PostgreSQL-18 benchmark was run in the delivery environment. All performance results are **TODO(measure)**. Defaults, seed distributions, query-count expectations and test load are configuration or structural assertions, not observations. Do not convert this document into a speedup claim until raw output is committed with its conditions.
+The catalog listing results for the naive and optimized endpoints at 100,000 products are recorded in the README ("N+1 and indexing"). Query plans before and after the index migration and the 1,000,000-product scale are not measured and stay **TODO(measure)**. Defaults, seed distributions, query-count expectations and test load are configuration or structural assertions, not observations. Do not convert this document into a speedup claim until raw output is committed with its conditions.
 
 ## Setup and role separation
 
-1. Apply the package to upstream b634d7706fe2e3eb3ae23d347444d6a26218f269 on `feat/catalog`. Task 3 roles and JWT setup must already work.
-2. Copy all Catalog env values from the README into `.env.docker`; set a real image base URL. `make up` recreates containers with env changes. Run Composer autoload generation inside the app container.
+1. Start from `main`; the Task 3 roles and JWT setup must already work.
+2. Copy the `CATALOG_*` values from `.env.example` into `.env.docker`; set a real image base URL. `make up` recreates containers with env changes. Run Composer autoload generation inside the app container.
 3. **Development reset only:** `make fresh-seed`. This destroys local database tables. The command supplies DB_HOST=postgres and migrator credentials exactly as required by AGENTS.md.
 4. `make seed-catalog N=100000`. To test scale, use N=1000000 on a freshly reset or explicitly truncated development dataset. No timing promise is made at either size.
 5. `make psql` opens psql in the Postgres container as the migrator, directly against Postgres. Check `SELECT current_user, version();` and run `ANALYZE categories, products, product_images;`.
