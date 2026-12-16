@@ -90,18 +90,30 @@ JSON on stdout, channels `app`, `security`, `audit`, `slow_query`. Sensitive key
 - Docker-level changes go in `compose.yaml` + `.env.docker.example`, then `make up`.
 - Mail goes to Mailpit (UI http://mail.localhost:8000). Queues and cache use Redis; sessions are not used.
 
-## Queues, Horizon and scheduler (current state; Task 6 reworks it)
-- Queue connection `redis` (redis-queue, db 0, noeviction). Containers: `horizon` (`php artisan horizon`,
-  stop grace 30s) and `scheduler` (`schedule:work`).
-- Horizon today has ONE supervisor that listens only on the queue `default` (tries 1, timeout 60s, 3 processes in
-  local). Until Task 6 adds the queues `orders`, `broadcasts` and `notifications`, dispatch everything on
-  `default`: a job on any other queue silently never runs.
-- `retry_after` is 90s (REDIS_QUEUE_RETRY_AFTER): every job `timeout` must stay below it.
-- Jobs carry IDs only (never models or secrets), are idempotent, set tries/backoff explicitly, define `failed()`,
-  and use `afterCommit()` when dispatched inside a transaction (the queue config has after_commit=false).
-  `request_id` propagates into jobs through Context.
-- Scheduled work goes in `routes/console.php` with `->onOneServer()->withoutOverlapping()`.
-- In tests the queue is `sync`; fake Mail/Queue/Event unless the test is about the queue itself.
+## Queues, Horizon and scheduler (Task 6; details in docs/queues.md, ADR 0007)
+- Connection `redis` (redis-queue db 0, noeviction). Queues: `orders` (payment saga), `broadcasts`,
+  `notifications` (all mail, Identity included), `default` (sweeps, outbox relay, ticket auto-close). Use the constants in
+  `Modules\Shared\Queue\Queues`: a job on any other queue silently never runs.
+- Horizon: one supervisor per queue, `balance: auto`, min/max processes `HORIZON_<QUEUE>_MIN|MAX_PROCESSES`,
+  maxJobs/maxTime per supervisor, `HORIZON_WORKER_MEMORY`. The dashboard is denied on the public entrypoint and served
+  only through Traefik's `admin` entrypoint (docs/runbook.md, "Admin tools").
+  Containers: `horizon` (cpus/mem_limit `HORIZON_CPUS`/`HORIZON_MEM_LIMIT`, stop grace 110s) and `scheduler`.
+- `retry_after` is 120s (REDIS_QUEUE_RETRY_AFTER): every job `timeout` and supervisor timeout must stay below it;
+  `tests/Feature/QueueTopologyTest.php` fails otherwise. The same test checks that Octane workers + sum of Horizon
+  maxProcesses + Reverb + scheduler (2) stay below PGBOUNCER_POOL_SIZE and that Horizon fits its memory limit.
+- Every job: ids only, explicit `tries`/`maxExceptions`/`timeout`, exponential `backoff()` (`Modules\Shared\Queue\Backoff`),
+  `failed()`, `afterCommit()`, idempotent through state checks + unique constraints. Locks: `WithoutOverlappingOnState`
+  (never Laravel's `WithoutOverlapping`: it locks on the evicting default cache) and `ShouldBeUnique` with
+  `uniqueVia()` = `queue.locks.store` (state). Definitive failures: throw + `FailWithoutRetry` (outermost middleware).
+  Gateway calls: `ThrottlesExceptionsWithBackoff`. `request_id` propagates into jobs through Context.
+- Saga: POST /orders queues ChargePayment -> ConfirmOrder (pivot) -> NotifyOrderConfirmed on `orders` (afterCommit).
+  Before the pivot a failure runs CompensateOrder (cancel + release stock in one transaction, then RefundPayment);
+  after it nothing is compensated. Order rows change only in OrderStateMachine (status, confirmed_at, notified_at).
+- Scheduled work goes in `routes/console.php` with `->onOneServer()->withoutOverlapping()`; mutexes live on
+  `cache.schedule_store` (SCHEDULE_CACHE_DRIVER=state).
+- Ops: `queue:metrics [--json]`, `queue:drain-time`, `orders:verify-invariants` (run on a drained system).
+- In tests the queue is `sync`; POST /orders tests disable the saga (`OrderingTesting::configure()`), saga tests use
+  `Tests\Support\SagaTesting`. Real Redis queue behaviour belongs in `Modules/*/tests/Concurrency`.
 
 ## WebSockets (Reverb) (Task 8)
 - Container `reverb` (`reverb:start`, port 8080, scalable: `REVERB_SCALE=2 make up`, no container_name/host ports).
