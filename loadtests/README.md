@@ -133,6 +133,34 @@ cooldown three times and writes `summary-*.json` with median, min, max.
 - record hardware and versions: `make loadtest-host-info` (CPU, RAM, OS, `.wslconfig`, Docker engine and version,
   compose limits, PHP / Postgres / Redis / PgBouncer versions). It is stored in every result under `host`
 
+## Stress runs on fewer CPUs (thresholds that are expected to fail)
+
+The thresholds of every scenario are calibrated for the load of the official series. A stress run (a higher `RATE`, a
+smaller WSL2, ...) is expected to cross them, and a failing run stops `make k6-repeat`. `CONTINUE_ON_FAIL=1` runs the
+whole series anyway: every run keeps its own verdict in its result file, and the summary then mixes passed and failed
+runs. Treat such a series as an experiment (`docs/benchmarks/experiments/`), never as a baseline.
+
+To run on fewer cores than the laptop has, limit WSL2 in `%UserProfile%\.wslconfig`, then run `wsl --shutdown`:
+
+```
+[wsl2]
+processors=4
+memory=8GB
+```
+
+Container `cpus` limits are ceilings, not reservations. When their sum is larger than the CPUs WSL2 has, the services
+compete for CPU, and a service with a small limit can be throttled without looking busy in `docker stats`. After a
+series, read the throttling counters of every container:
+
+```
+for c in app postgres horizon pgbouncer redis-queue redis-cache traefik; do
+  echo "== $c"; docker exec aghigh-$c-1 grep -E 'nr_periods|nr_throttled|throttled_usec' /sys/fs/cgroup/cpu.stat
+done
+```
+
+A service throttled in a large share of its periods caps the whole stack whatever the other services show. Worked
+example: `docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md`.
+
 ## Same machine or a separate load generator
 
 **Same machine (default).** k6 runs as a compose service on the `edge` network and talks to `http://traefik`.

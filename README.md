@@ -321,6 +321,47 @@ A correctness property with nothing to measure under load (`docs/benchmarks/READ
 
 Kept in `docs/benchmarks/experiments/` on purpose and **never a baseline**: different loads, one-off runs or verdicts that fail by design. They are shown so nothing is hidden, not to be compared with the tables above. The reading of each experiment is in its README.
 
+#### `4core-8gb-helper-cpu-limits`: Per-service CPU limits on a 4-CPU WSL2 (spike scenario at a constant rate)
+
+Setup and reading: [`docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md`](docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md).
+
+| Run | Scenario / variant | Commit | git_dirty | Obs stack | verdict.passed | SENTRY_DSN_SET | Duration (s) | p50 (ms) | p95 (ms) | rps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `20261219T110636Z` | `spike/default` | `8e76fa3` | true | down | false | false | 189.1 | 93.4 | 2165 | 96.3 |
+| `20261219T111412Z` | `spike/default` | `8e76fa3` | true | down | false | false | 187 | 123.8 | 3834 | 96.5 |
+| `20261219T112042Z` | `spike/default` | `8e76fa3` | true | down | false | false | 188.2 | 1324 | 2151 | 149.9 |
+| `20261219T113043Z` | `spike/default` | `8e76fa3` | true | down | false | false | 189.1 | 275.9 | 7062 | 125.7 |
+| `20261219T113945Z` | `spike/default` | `8e76fa3` | true | down | false | false | 191.3 | 2400 | 8997 | 106 |
+| `20261219T115044Z` | `spike/default` | `8e76fa3` | true | down | false | false | 191.5 | 2319 | 7769 | 134.27 |
+| `20261219T120043Z` | `spike/default` | `8e76fa3` | true | down | false | false | 189.3 | 2311 | 6931 | 138.8 |
+| `20261219T121210Z` | `spike/default` | `8e76fa3` | true | down | false | false | 189 | 2286 | 2615 | 169.83 |
+| `20261219T124546Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.4 | 6.52 | 394.3 | 50 |
+| `20261219T125041Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.1 | 10.24 | 1794 | 49.47 |
+| `20261219T125433Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.5 | 9.04 | 1703 | 69.27 |
+| `20261219T125957Z` | `spike/default` | `8e76fa3` | true | down | false | false | 184.6 | 6.85 | 1205 | 69.43 |
+| `20261219T130425Z` | `spike/default` | `8e76fa3` | true | down | false | false | 184.4 | 82.07 | 4364 | 91 |
+| `20261219T131139Z` | `spike/default` | `8e76fa3` | true | down | false | false | 185.3 | 24.31 | 1711 | 98.23 |
+| `20261219T131741Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.9 | 657.6 | 4927 | 128.47 |
+| `20261219T132711Z` | `spike/default` | `8e76fa3` | true | down | false | false | 185 | 228.7 | 3101 | 142.5 |
+| `20261219T134112Z` | `spike/default` | `8e76fa3` | true | down | false | false | 187.2 | 15.22 | 2738 | 69.47 |
+| `20261219T134608Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.5 | 8.2 | 3529 | 68.07 |
+| `20261219T135021Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.4 | 1658 | 4967 | 86.87 |
+| `20261219T135653Z` | `spike/default` | `8e76fa3` | true | down | false | false | 187.6 | 7.38 | 147.9 | 100 |
+| `20261219T140227Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.7 | 48.83 | 194.6 | 150 |
+| `20261219T141256Z` | `spike/default` | `8e76fa3` | true | down | false | false | 189.3 | 96.47 | 4907 | 131.27 |
+| `20261219T145633Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.2 | 5.61 | 46.85 | 100 |
+| `20261219T150303Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.6 | 6.97 | 106.5 | 100 |
+| `20261219T150940Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.4 | 5.85 | 38.32 | 100 |
+| `20261219T151448Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.7 | 61.27 | 591.2 | 149.63 |
+| `20261219T152404Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.4 | 6.26 | 89.89 | 150 |
+| `20261219T153304Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.4 | 28.21 | 530.8 | 149.7 |
+| `20261219T154055Z` | `spike/default` | `8e76fa3` | true | down | false | false | 185.6 | 27.97 | 118.3 | 200 |
+| `20261219T160239Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.5 | 45.57 | 176 | 200.03 |
+| `20261219T161619Z` | `spike/default` | `8e76fa3` | true | down | false | false | 183.2 | 45.64 | 244.2 | 200 |
+| `20261219T162616Z` | `spike/default` | `8e76fa3` | true | down | false | false | 184.6 | 1985 | 2819 | 194.97 |
+| `20261219T163713Z` | `spike/default` | `8e76fa3` | true | down | false | false | 184.6 | 1890 | 2931 | 195.23 |
+| `20261219T164930Z` | `spike/default` | `8e76fa3` | true | down | false | false | 187 | 1723 | 2776 | 210.67 |
+
 #### `octane-workers`: OCTANE_WORKERS 2 vs 4 (websocket-chat fanout, 200 conversations)
 
 Setup and reading: [`docs/benchmarks/experiments/octane-workers/README.md`](docs/benchmarks/experiments/octane-workers/README.md).
@@ -417,7 +458,7 @@ The CPU model stays `TODO(fill)` until the author confirms it. The `recorded` ro
 <!-- bench-report:debt:begin -->
 _Generated by `make bench-report` from every line of `docs/` that still says `TODO(measure)`. A line leaves this list only when the document is updated from a result file copied to `docs/benchmarks/`; never type a number from memory._
 
-**36 open `TODO(measure)` lines in 12 files.** 12 more lines only define the marker or state a status and are not counted (patterns in `scripts/bench-report.config.json`).
+**38 open `TODO(measure)` lines in 13 files.** 12 more lines only define the marker or state a status and are not counted (patterns in `scripts/bench-report.config.json`).
 
 | Document | Open lines |
 |---|---|
@@ -426,6 +467,7 @@ _Generated by `make bench-report` from every line of `docs/` that still says `TO
 | [`docs/adr/0010-metrics-redis-db-and-cardinality.md`](docs/adr/0010-metrics-redis-db-and-cardinality.md) | 1 |
 | [`docs/adr/0011-zero-downtime-roll.md`](docs/adr/0011-zero-downtime-roll.md) | 1 |
 | [`docs/benchmarks/capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | 2 |
+| [`docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md`](docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md) | 2 |
 | [`docs/chat-protocol.md`](docs/chat-protocol.md) | 2 |
 | [`docs/migration-policy.md`](docs/migration-policy.md) | 2 |
 | [`docs/observability.md`](docs/observability.md) | 1 |
@@ -444,6 +486,8 @@ _Generated by `make bench-report` from every line of `docs/` that still says `TO
 | [`0011-zero-downtime-roll.md`](docs/adr/0011-zero-downtime-roll.md) | Consequences | configuration, not measurements. TODO(measure): run a deploy under make zero-downtime-check and shorten them | `make zero-downtime-check` |
 | [`capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | Capacity hand-off to Task 11 (production compose and sizing) | 9 · Longest job runtime p99 (basis for Horizon stop_grace_period) · TODO(measure) · <run>.metrics.prom: histogram_quantile(0.99, ...) over the job runtime histogram, per job class (see … | `make k6-spike` |
 | [`capacity-handoff.md`](docs/benchmarks/capacity-handoff.md) | Notes for whoever fills this in | never for the latency numbers of the same run. TODO(measure). | no command on this line: see the document |
+| [`README.md`](docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md) | Reading | violations (columns of the table). The source of the 5xx has not been identified: TODO(measure) read the Traefik access | no command on this line: see the document |
+| [`README.md`](docs/benchmarks/experiments/4core-8gb-helper-cpu-limits/README.md) | Reading | drained yet, so they may be transient: TODO(measure) re-run orders:verify-invariants after the queue has drained, on the | no command on this line: see the document |
 | [`chat-protocol.md`](docs/chat-protocol.md) | Task 10: measuring the per-replica ceiling, delivery latency and reconnect storms | Same with two replicas (observed split, not assumed even) · TODO(measure) · make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500 · same keys, one entry per replica | `make k6-websocket-chat MODE=ceiling REVERB_SCALE=2 VUS=40 CONNS_PER_VU=500` |
 | [`chat-protocol.md`](docs/chat-protocol.md) | Task 10: measuring the per-replica ceiling, delivery latency and reconnect storms | Delivery latency p95 across replicas (Redis pub/sub hop) · TODO(measure) · make k6-websocket-chat MODE=fanout REVERB_SCALE=2 · metrics.derived.delivery_p95_ms | `make k6-websocket-chat MODE=fanout REVERB_SCALE=2` |
 | [`migration-policy.md`](docs/migration-policy.md) | Backfills | Batch size and pause are TODO(measure) per table: start small and watch cl_waiting (SHOW POOLS) and | no command on this line: see the document |

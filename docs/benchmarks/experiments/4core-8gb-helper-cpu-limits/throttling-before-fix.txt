@@ -1,0 +1,32 @@
+# cpu.stat of each container (cgroup v2), read with:
+#   docker exec aghigh-<name>-1 cat /sys/fs/cgroup/cpu.stat
+# Counters are cumulative since each container was created. Read after the runs of the three earlier configurations
+# and BEFORE REDIS_CPUS, TRAEFIK_CPUS and PGBOUNCER_CPUS were raised.
+== redis-queue
+nr_periods 153324
+nr_throttled 21335
+throttled_usec 2253225717
+== redis-cache
+nr_periods 140008
+nr_throttled 3153
+throttled_usec 158476702
+== traefik
+nr_periods 64516
+nr_throttled 7516
+throttled_usec 777577922
+== pgbouncer
+nr_periods 107869
+nr_throttled 15027
+throttled_usec 529858042
+== horizon
+nr_periods 33527
+nr_throttled 1544
+throttled_usec 80865251
+== app
+nr_periods 40596
+nr_throttled 169
+throttled_usec 3465731
+== postgres
+nr_periods 22105
+nr_throttled 10
+throttled_usec 293957
