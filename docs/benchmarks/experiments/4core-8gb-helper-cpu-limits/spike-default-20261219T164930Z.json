@@ -1,0 +1,1014 @@
+{
+  "schema_version": 1,
+  "scenario": "spike",
+  "variant": "default",
+  "run": {
+    "id": "20261219T164930Z",
+    "git_sha": "8e76fa352a855814ca0edfec3ab5d48c64b839d7",
+    "git_dirty": true,
+    "started_at": "2026-12-19T16:49:49.229Z",
+    "finished_at": "2026-12-19T16:52:46.530Z",
+    "duration_seconds": 187,
+    "k6_version": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+    "base_url": "http://traefik",
+    "params": {
+      "base_rate_per_second": 250,
+      "spike_factor": 1,
+      "peak_rate_per_second": 250,
+      "warmup_seconds": 20,
+      "baseline_seconds": 30,
+      "spike_ramp_seconds": 3,
+      "spike_seconds": 30,
+      "spike_drop_seconds": 3,
+      "recovery_seconds": 90,
+      "window_seconds": 5,
+      "order_pct": 20,
+      "users": 400,
+      "max_vus": 400,
+      "products": 20,
+      "query_count": 14
+    },
+    "env": {
+      "APP_ENV": "loadtest",
+      "APP_DEBUG": "false",
+      "LOG_LEVEL": "warning",
+      "STOCK_STRATEGY": "atomic",
+      "STOCK_NAIVE_DELAY_MS": "0",
+      "METRICS_ENABLED": "true",
+      "RATE_LIMIT_MULTIPLIER": "100",
+      "REVERB_SCALE": "1",
+      "SENTRY_TRACES_SAMPLE_RATE": "0.0",
+      "SENTRY_DSN_SET": "false",
+      "observability_stack": "down"
+    }
+  },
+  "host": {
+    "collected_at": "2026-12-19T17:08:00Z",
+    "cpu": {
+      "model": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+      "logical_cpus": 4
+    },
+    "memory_total_bytes": 8330457088,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+    "wsl2": true,
+    "wslconfig": {
+      "processors": "4",
+      "memory": "8GB",
+      "path": "found"
+    },
+    "power_source": "ac",
+    "host_ulimit_nofile": "10240",
+    "docker": {
+      "client_version": "29.1.3",
+      "server_version": "29.1.3",
+      "compose_version": "2.40.3",
+      "context": "default",
+      "engine": {
+        "operating_system": "Ubuntu 26.04.1 LTS",
+        "name": "MohammadRaufian",
+        "cpus": 4,
+        "memory_bytes": 8330457088,
+        "storage_driver": "overlayfs"
+      }
+    },
+    "compose_limits": {
+      "app": {
+        "cpus": 2,
+        "mem_limit": "3221225472"
+      },
+      "horizon": {
+        "cpus": 1,
+        "mem_limit": "1342177280"
+      },
+      "mailpit": {
+        "cpus": 0.25,
+        "mem_limit": "134217728"
+      },
+      "pgbouncer": {
+        "cpus": 0.5,
+        "mem_limit": "134217728"
+      },
+      "postgres": {
+        "cpus": 1.5,
+        "mem_limit": "1073741824"
+      },
+      "redis-cache": {
+        "cpus": 1,
+        "mem_limit": "402653184"
+      },
+      "redis-queue": {
+        "cpus": 1,
+        "mem_limit": "402653184"
+      },
+      "reverb": {
+        "cpus": 1,
+        "mem_limit": "536870912"
+      },
+      "scheduler": {
+        "cpus": 1,
+        "mem_limit": "536870912"
+      },
+      "traefik": {
+        "cpus": 1,
+        "mem_limit": "268435456"
+      }
+    },
+    "versions": {
+      "php": "8.5.12",
+      "laravel": "Laravel Framework 13.46.0",
+      "octane_workers": 3,
+      "postgres": "18.7(Debian18.7-1.pgdg13+2)",
+      "redis_queue": "8.10.3",
+      "redis_cache": "8.10.3",
+      "pgbouncer": "PgBouncer 1.26.1",
+      "reverb_replicas": 1
+    }
+  },
+  "metrics": {
+    "p50": 1722.95,
+    "p90": 2377.358,
+    "p95": 2775.596,
+    "p99": 3122.837,
+    "rps": 210.67,
+    "error_rate": 0,
+    "unit": "ms",
+    "http": {
+      "scope": "phase:baseline",
+      "p50": 1722.95,
+      "p90": 2377.358,
+      "p95": 2775.596,
+      "p99": 3122.837,
+      "avg": 1835.599,
+      "min": 1317.437,
+      "max": 3266.658,
+      "requests": 6320,
+      "rps": 210.67,
+      "rps_basis": "requests / configured phase length (30s)",
+      "error_rate": 0
+    },
+    "phases": {
+      "baseline": {
+        "scope": "phase:baseline",
+        "p50": 1722.95,
+        "p90": 2377.358,
+        "p95": 2775.596,
+        "p99": 3122.837,
+        "avg": 1835.599,
+        "min": 1317.437,
+        "max": 3266.658,
+        "requests": 6320,
+        "rps": 210.67,
+        "rps_basis": "requests / configured phase length (30s)",
+        "error_rate": 0
+      },
+      "spike": {
+        "scope": "phase:spike",
+        "p50": 1781.585,
+        "p90": 2175.253,
+        "p95": 2268.652,
+        "p99": 2416.66,
+        "avg": 1818.817,
+        "min": 1415.491,
+        "max": 2468.101,
+        "requests": 7786,
+        "rps": 216.28,
+        "rps_basis": "requests / configured phase length (36s)",
+        "error_rate": 0
+      },
+      "recovery": {
+        "scope": "phase:recovery",
+        "p50": 1705.781,
+        "p90": 2300.563,
+        "p95": 2551.586,
+        "p99": 3147.492,
+        "avg": 1800.379,
+        "min": 1248.926,
+        "max": 3514.142,
+        "requests": 19225,
+        "rps": 213.61,
+        "rps_basis": "requests / configured phase length (90s)",
+        "error_rate": 0
+      },
+      "warmup": {
+        "scope": "phase:warmup",
+        "p50": 1077.201,
+        "p90": 1387.649,
+        "p95": 1448.873,
+        "p99": 1516.836,
+        "avg": 872.485,
+        "min": 3.753,
+        "max": 1556.903,
+        "requests": 4657,
+        "rps": 232.85,
+        "rps_basis": "requests / configured phase length (20s)",
+        "error_rate": 0
+      }
+    },
+    "iterations": {
+      "count": 37988,
+      "rate": 203.14,
+      "dropped": 6011
+    },
+    "counters": {
+      "lt_http_429": 0,
+      "lt_http_5xx": 0,
+      "lt_orders_created": 7600
+    },
+    "rates": {
+      "lt_unexpected_response": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 37988
+      },
+      "lt_unexpected_response{phase:baseline}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 6320
+      },
+      "lt_unexpected_response{phase:recovery}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 19225
+      },
+      "lt_unexpected_response{phase:spike}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 7786
+      }
+    },
+    "trends": {},
+    "gauges": {},
+    "derived": {
+      "p95_budget_ms": 50,
+      "p95_budget_provisional": false,
+      "seconds_back_under_p95_budget": null,
+      "spike_peak_window_p95_ms": 2422.869,
+      "phase_starts_s": {
+        "baseline": 20,
+        "spike": 50,
+        "recovery": 86
+      },
+      "timeline": [
+        {
+          "window": 0,
+          "t_start_s": 0,
+          "p95": 285.675,
+          "max": 336.554,
+          "count": 1249
+        },
+        {
+          "window": 1,
+          "t_start_s": 5,
+          "p95": 1143.509,
+          "max": 1213.267,
+          "count": 1060
+        },
+        {
+          "window": 2,
+          "t_start_s": 10,
+          "p95": 1515.133,
+          "max": 1556.903,
+          "count": 1109
+        },
+        {
+          "window": 3,
+          "t_start_s": 15,
+          "p95": 1399.122,
+          "max": 1486.924,
+          "count": 1239
+        },
+        {
+          "window": 4,
+          "t_start_s": 20,
+          "p95": 3172.719,
+          "max": 3266.658,
+          "count": 874
+        },
+        {
+          "window": 5,
+          "t_start_s": 25,
+          "p95": 2051.025,
+          "max": 2142.347,
+          "count": 1099
+        },
+        {
+          "window": 6,
+          "t_start_s": 30,
+          "p95": 1883.558,
+          "max": 1929.894,
+          "count": 1149
+        },
+        {
+          "window": 7,
+          "t_start_s": 35,
+          "p95": 2184.735,
+          "max": 2336.542,
+          "count": 1133
+        },
+        {
+          "window": 8,
+          "t_start_s": 40,
+          "p95": 2447.418,
+          "max": 2485.517,
+          "count": 920
+        },
+        {
+          "window": 9,
+          "t_start_s": 45,
+          "p95": 1865.93,
+          "max": 1924.848,
+          "count": 1145
+        },
+        {
+          "window": 10,
+          "t_start_s": 50,
+          "p95": 1931.964,
+          "max": 2001.151,
+          "count": 1138
+        },
+        {
+          "window": 11,
+          "t_start_s": 55,
+          "p95": 2322.242,
+          "max": 2359.164,
+          "count": 1048
+        },
+        {
+          "window": 12,
+          "t_start_s": 60,
+          "p95": 1950.929,
+          "max": 2015.2,
+          "count": 1020
+        },
+        {
+          "window": 13,
+          "t_start_s": 65,
+          "p95": 1766.45,
+          "max": 1807.541,
+          "count": 1127
+        },
+        {
+          "window": 14,
+          "t_start_s": 70,
+          "p95": 2081.971,
+          "max": 2150.796,
+          "count": 1099
+        },
+        {
+          "window": 15,
+          "t_start_s": 75,
+          "p95": 2253.744,
+          "max": 2301.861,
+          "count": 1043
+        },
+        {
+          "window": 16,
+          "t_start_s": 80,
+          "p95": 2422.869,
+          "max": 2468.101,
+          "count": 1157
+        },
+        {
+          "window": 17,
+          "t_start_s": 85,
+          "p95": 2224.288,
+          "max": 2364.203,
+          "count": 1008
+        },
+        {
+          "window": 18,
+          "t_start_s": 90,
+          "p95": 3470.623,
+          "max": 3514.142,
+          "count": 841
+        },
+        {
+          "window": 19,
+          "t_start_s": 95,
+          "p95": 1789.658,
+          "max": 2130.682,
+          "count": 1071
+        },
+        {
+          "window": 20,
+          "t_start_s": 100,
+          "p95": 1913.846,
+          "max": 1954.841,
+          "count": 1101
+        },
+        {
+          "window": 21,
+          "t_start_s": 105,
+          "p95": 2220.234,
+          "max": 2505.582,
+          "count": 1111
+        },
+        {
+          "window": 22,
+          "t_start_s": 110,
+          "p95": 2550.613,
+          "max": 2611.088,
+          "count": 900
+        },
+        {
+          "window": 23,
+          "t_start_s": 115,
+          "p95": 1841.209,
+          "max": 1878.128,
+          "count": 1122
+        },
+        {
+          "window": 24,
+          "t_start_s": 120,
+          "p95": 1741.389,
+          "max": 1825.486,
+          "count": 1184
+        },
+        {
+          "window": 25,
+          "t_start_s": 125,
+          "p95": 2496.124,
+          "max": 2556.645,
+          "count": 1004
+        },
+        {
+          "window": 26,
+          "t_start_s": 130,
+          "p95": 1998.864,
+          "max": 2085.771,
+          "count": 1048
+        },
+        {
+          "window": 27,
+          "t_start_s": 135,
+          "p95": 1622.76,
+          "max": 1659.623,
+          "count": 1238
+        },
+        {
+          "window": 28,
+          "t_start_s": 140,
+          "p95": 2268.083,
+          "max": 2677.795,
+          "count": 1189
+        },
+        {
+          "window": 29,
+          "t_start_s": 145,
+          "p95": 3191.27,
+          "max": 3250.237,
+          "count": 780
+        },
+        {
+          "window": 30,
+          "t_start_s": 150,
+          "p95": 1955.17,
+          "max": 2011.119,
+          "count": 1114
+        },
+        {
+          "window": 31,
+          "t_start_s": 155,
+          "p95": 1853.504,
+          "max": 1916.374,
+          "count": 1156
+        },
+        {
+          "window": 32,
+          "t_start_s": 160,
+          "p95": 2587.471,
+          "max": 2620.872,
+          "count": 930
+        },
+        {
+          "window": 33,
+          "t_start_s": 165,
+          "p95": 1672.014,
+          "max": 1784.73,
+          "count": 1164
+        },
+        {
+          "window": 34,
+          "t_start_s": 170,
+          "p95": 1875.288,
+          "max": 1939.297,
+          "count": 1168
+        },
+        {
+          "window": 35,
+          "t_start_s": 175,
+          "p95": 1423.732,
+          "max": 1445.162,
+          "count": 250
+        }
+      ]
+    }
+  },
+  "thresholds": [
+    {
+      "metric": "http_req_duration{phase:baseline}",
+      "expression": "p(95)<45",
+      "kind": "performance",
+      "value": 2775.595801,
+      "passed": false,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "http_req_duration{phase:recovery}",
+      "expression": "p(95)<50",
+      "kind": "performance",
+      "value": 2551.586488,
+      "passed": false,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "lt_unexpected_response{phase:baseline}",
+      "expression": "rate<0.01",
+      "kind": "performance",
+      "value": 0,
+      "passed": true,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "lt_unexpected_response{phase:recovery}",
+      "expression": "rate<0.01",
+      "kind": "performance",
+      "value": 0,
+      "passed": true,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    }
+  ],
+  "checks": [
+    {
+      "name": "order accepted or out of stock",
+      "group": "",
+      "passes": 7600,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "me is 200",
+      "group": "",
+      "passes": 3800,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "own orders are 200",
+      "group": "",
+      "passes": 1900,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "list is 200",
+      "group": "",
+      "passes": 24688,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "list has data[]",
+      "group": "",
+      "passes": 24688,
+      "fails": 0,
+      "rate": 1
+    }
+  ],
+  "invariants": {
+    "queues": {
+      "drained": false,
+      "elapsed_seconds": 900.052,
+      "polls": 1792,
+      "backlog": 4308,
+      "seconds_between_k6_end_and_measurement_start": 2,
+      "failed_jobs": 127
+    },
+    "orders": {
+      "ok": false,
+      "orders_checked": 7600,
+      "violation_count": 18,
+      "violations": [
+        "closed-order-payment-not-refunded:01a28f37-12b1-700c-ada1-c9c3573e7754",
+        "closed-order-payment-not-refunded:01a28f37-5c0e-771a-aac3-ac8840160149",
+        "closed-order-payment-not-refunded:01a28f37-6bd2-74c0-80b9-0b343f99580c",
+        "closed-order-payment-not-refunded:01a28f37-6d92-7b91-9407-ec6fc4254390",
+        "closed-order-payment-not-refunded:01a28f37-6f21-72c0-a380-918fbe9165fe",
+        "closed-order-payment-not-refunded:01a28f37-73ff-7c6a-aa88-97b90350016e",
+        "closed-order-payment-not-refunded:01a28f37-79b6-78b4-b5f7-86ed9d3ee359",
+        "closed-order-payment-not-refunded:01a28f37-7d26-7f47-82af-47f296350b3e",
+        "closed-order-payment-not-refunded:01a28f37-7e34-7c2d-b031-2ac6cacf2698",
+        "closed-order-payment-not-refunded:01a28f37-81c9-7a0c-afa3-468fa0dc3a50",
+        "closed-order-payment-not-refunded:01a28f37-ab66-78c4-aef3-bef55fd8eccc",
+        "reserved-order-with-settled-payment:01a28f37-b197-7153-8153-18478f3f1282",
+        "reserved-order-with-settled-payment:01a28f37-be6b-7ec4-a2e6-e3ad89e99bc3",
+        "reserved-order-with-settled-payment:01a28f37-dbd5-7160-aa43-bd851f440561",
+        "reserved-order-with-settled-payment:01a28f38-2bfb-7b9d-a435-ef59b2257186",
+        "reserved-order-with-settled-payment:01a28f38-2c7c-7702-830c-8acda766681a",
+        "reserved-order-with-settled-payment:01a28f38-3b69-785e-a969-8d836ed80533",
+        "reserved-order-with-settled-payment:01a28f38-574f-7fc2-8c84-e350d2c829f2"
+      ]
+    },
+    "app_metrics": {
+      "snapshot_file": "spike-default-20261219T164930Z.metrics.prom",
+      "sample_lines": 427,
+      "aghigh_metrics_series": 402
+    },
+    "resources": {
+      "sampler_file": "spike-default-20261219T164930Z.samples.ndjson",
+      "samples": 11,
+      "window_seconds": 174,
+      "note": "slope_per_hour = least squares over the whole sampler window; null below 3 samples. Units: bytes, connections, percent.",
+      "redis": {
+        "queue_used_memory_bytes": {
+          "samples": 11,
+          "first": 275538960,
+          "last": 308330880,
+          "min": 275538960,
+          "peak": 308330880,
+          "slope_per_hour": 706562276.41
+        },
+        "cache_used_memory_bytes": {
+          "samples": 11,
+          "first": 1660184,
+          "last": 1911736,
+          "min": 1660184,
+          "peak": 1927120,
+          "slope_per_hour": 2312110.73
+        }
+      },
+      "postgres": {
+        "connections": {
+          "samples": 11,
+          "first": 9,
+          "last": 10,
+          "min": 9,
+          "peak": 10,
+          "slope_per_hour": 9.46
+        }
+      },
+      "pgbouncer": {
+        "cl_active": {
+          "samples": 11,
+          "first": 6,
+          "last": 9,
+          "min": 6,
+          "peak": 11,
+          "slope_per_hour": 42.75
+        },
+        "cl_waiting": {
+          "samples": 11,
+          "first": 0,
+          "last": 0,
+          "min": 0,
+          "peak": 0,
+          "slope_per_hour": 0
+        },
+        "sv_active": {
+          "samples": 11,
+          "first": 0,
+          "last": 1,
+          "min": 0,
+          "peak": 4,
+          "slope_per_hour": -5.89
+        },
+        "sv_idle": {
+          "samples": 11,
+          "first": 3,
+          "last": 8,
+          "min": 3,
+          "peak": 8,
+          "slope_per_hour": 71.29
+        },
+        "maxwait_seconds": {
+          "samples": 11,
+          "first": 0,
+          "last": 0,
+          "min": 0,
+          "peak": 0,
+          "slope_per_hour": 0
+        }
+      },
+      "app_metrics": {
+        "aghigh_metrics_series": {
+          "samples": 11,
+          "first": 50,
+          "last": 367,
+          "min": 50,
+          "peak": 367,
+          "slope_per_hour": 4903.13
+        }
+      },
+      "containers": {
+        "aghigh-app-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 247044505,
+            "last": 292972134,
+            "min": 247044505,
+            "peak": 292972134,
+            "slope_per_hour": 702952438.06
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.95,
+            "last": 111.30,
+            "min": 0.95,
+            "peak": 143.07,
+            "slope_per_hour": 1038.65
+          },
+          "pids": {
+            "samples": 11,
+            "first": 16,
+            "last": 16,
+            "min": 16,
+            "peak": 16,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-horizon-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 482659532,
+            "last": 751409561,
+            "min": 482659532,
+            "peak": 751409561,
+            "slope_per_hour": 3708295119.02
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.62,
+            "last": 36.28,
+            "min": 0.62,
+            "peak": 36.28,
+            "slope_per_hour": 543.81
+          },
+          "pids": {
+            "samples": 11,
+            "first": 9,
+            "last": 14,
+            "min": 9,
+            "peak": 14,
+            "slope_per_hour": 56.02
+          }
+        },
+        "aghigh-mailpit-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 47227863,
+            "last": 49471815,
+            "min": 47227863,
+            "peak": 49471815,
+            "slope_per_hour": 59141147.32
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.00,
+            "last": 0.36,
+            "min": 0.00,
+            "peak": 3.90,
+            "slope_per_hour": 2.28
+          },
+          "pids": {
+            "samples": 11,
+            "first": 11,
+            "last": 11,
+            "min": 11,
+            "peak": 11,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-pgbouncer-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 15026094,
+            "last": 15917383,
+            "min": 15026094,
+            "peak": 15917383,
+            "slope_per_hour": 9655640.75
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.02,
+            "last": 21.83,
+            "min": 0.02,
+            "peak": 22.14,
+            "slope_per_hour": 300.88
+          },
+          "pids": {
+            "samples": 11,
+            "first": 1,
+            "last": 1,
+            "min": 1,
+            "peak": 1,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-postgres-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 346554368,
+            "last": 353160396,
+            "min": 346554368,
+            "peak": 353160396,
+            "slope_per_hour": 89279433.95
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.17,
+            "last": 24.34,
+            "min": 0.17,
+            "peak": 25.42,
+            "slope_per_hour": 276.2
+          },
+          "pids": {
+            "samples": 11,
+            "first": 17,
+            "last": 18,
+            "min": 17,
+            "peak": 18,
+            "slope_per_hour": 9.46
+          }
+        },
+        "aghigh-redis-cache-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 6549405,
+            "last": 6869221,
+            "min": 6549405,
+            "peak": 7139753,
+            "slope_per_hour": 911883.67
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.34,
+            "last": 4.78,
+            "min": 0.34,
+            "peak": 5.13,
+            "slope_per_hour": 37.84
+          },
+          "pids": {
+            "samples": 11,
+            "first": 6,
+            "last": 6,
+            "min": 6,
+            "peak": 6,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-redis-queue-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 326526566,
+            "last": 340682342,
+            "min": 326526566,
+            "peak": 340682342,
+            "slope_per_hour": 269967905.38
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.57,
+            "last": 17.98,
+            "min": 0.57,
+            "peak": 58.73,
+            "slope_per_hour": -62.94
+          },
+          "pids": {
+            "samples": 11,
+            "first": 6,
+            "last": 6,
+            "min": 6,
+            "peak": 7,
+            "slope_per_hour": -5.65
+          }
+        },
+        "aghigh-reverb-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 57472450,
+            "last": 57482936,
+            "min": 57472450,
+            "peak": 57724108,
+            "slope_per_hour": -372599.64
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.06,
+            "last": 4.76,
+            "min": 0.00,
+            "peak": 4.76,
+            "slope_per_hour": 44.45
+          },
+          "pids": {
+            "samples": 11,
+            "first": 1,
+            "last": 1,
+            "min": 1,
+            "peak": 1,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-scheduler-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 102634618,
+            "last": 102361989,
+            "min": 102361989,
+            "peak": 102634618,
+            "slope_per_hour": -2977109.14
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.65,
+            "last": 0.45,
+            "min": 0.44,
+            "peak": 0.65,
+            "slope_per_hour": -2.05
+          },
+          "pids": {
+            "samples": 11,
+            "first": 3,
+            "last": 3,
+            "min": 3,
+            "peak": 3,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-traefik-1": {
+          "mem_bytes": {
+            "samples": 11,
+            "first": 30974935,
+            "last": 165675008,
+            "min": 30974935,
+            "peak": 166094438,
+            "slope_per_hour": 2230438065.93
+          },
+          "cpu_pct": {
+            "samples": 11,
+            "first": 0.00,
+            "last": 17.58,
+            "min": 0.00,
+            "peak": 17.58,
+            "slope_per_hour": 171
+          },
+          "pids": {
+            "samples": 11,
+            "first": 10,
+            "last": 10,
+            "min": 10,
+            "peak": 10,
+            "slope_per_hour": 0
+          }
+        }
+      },
+      "reverb": {
+        "aghigh-reverb-1": {
+          "established_sockets": {
+            "samples": 11,
+            "first": 0,
+            "last": 0,
+            "min": 0,
+            "peak": 0,
+            "slope_per_hour": 0
+          },
+          "open_fds": {
+            "samples": 11,
+            "first": 15,
+            "last": 15,
+            "min": 15,
+            "peak": 15,
+            "slope_per_hour": 0
+          }
+        }
+      }
+    },
+    "verdict": {
+      "passed": false,
+      "expected_violations": false,
+      "failures": [
+        "queues did not drain (queue:drain-time)",
+        "orders:verify-invariants: ok=false, violation_count=18",
+        "2 assertion/baseline threshold(s) failed (see .thresholds)"
+      ],
+      "k6_exit_code": 99
+    }
+  },
+  "notes": [
+    "metrics.p50..p99/rps/error_rate describe the BASELINE phase; spike and recovery are under metrics.phases.",
+    "k6 dropped 6011 iterations: the load generator (or maxVUs) could not keep the arrival rate, so the applied load was lower than configured.",
+    "p95 did not return under the budget within the recovery window: lengthen RECOVERY or look at the queue drain time."
+  ]
+}

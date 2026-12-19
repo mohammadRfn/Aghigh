@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "scenario": "spike",
+  "variant": "default",
+  "run": {
+    "id": "20261219T150940Z",
+    "git_sha": "8e76fa352a855814ca0edfec3ab5d48c64b839d7",
+    "git_dirty": true,
+    "started_at": "2026-12-19T15:09:56.363Z",
+    "finished_at": "2026-12-19T15:12:52.380Z",
+    "duration_seconds": 183.4,
+    "k6_version": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+    "base_url": "http://traefik",
+    "params": {
+      "base_rate_per_second": 100,
+      "spike_factor": 1,
+      "peak_rate_per_second": 100,
+      "warmup_seconds": 20,
+      "baseline_seconds": 30,
+      "spike_ramp_seconds": 3,
+      "spike_seconds": 30,
+      "spike_drop_seconds": 3,
+      "recovery_seconds": 90,
+      "window_seconds": 5,
+      "order_pct": 20,
+      "users": 400,
+      "max_vus": 400,
+      "products": 20,
+      "query_count": 14
+    },
+    "env": {
+      "APP_ENV": "loadtest",
+      "APP_DEBUG": "false",
+      "LOG_LEVEL": "warning",
+      "STOCK_STRATEGY": "atomic",
+      "STOCK_NAIVE_DELAY_MS": "0",
+      "METRICS_ENABLED": "true",
+      "RATE_LIMIT_MULTIPLIER": "100",
+      "REVERB_SCALE": "1",
+      "SENTRY_TRACES_SAMPLE_RATE": "0.0",
+      "SENTRY_DSN_SET": "false",
+      "observability_stack": "down"
+    }
+  },
+  "host": {
+    "collected_at": "2026-12-19T15:14:26Z",
+    "cpu": {
+      "model": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+      "logical_cpus": 4
+    },
+    "memory_total_bytes": 8330457088,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+    "wsl2": true,
+    "wslconfig": {
+      "processors": "4",
+      "memory": "8GB",
+      "path": "found"
+    },
+    "power_source": "ac",
+    "host_ulimit_nofile": "10240",
+    "docker": {
+      "client_version": "29.1.3",
+      "server_version": "29.1.3",
+      "compose_version": "2.40.3",
+      "context": "default",
+      "engine": {
+        "operating_system": "Ubuntu 26.04.1 LTS",
+        "name": "MohammadRaufian",
+        "cpus": 4,
+        "memory_bytes": 8330457088,
+        "storage_driver": "overlayfs"
+      }
+    },
+    "compose_limits": {
+      "app": {
+        "cpus": 2,
+        "mem_limit": "3221225472"
+      },
+      "horizon": {
+        "cpus": 1,
+        "mem_limit": "1342177280"
+      },
+      "mailpit": {
+        "cpus": 0.25,
+        "mem_limit": "134217728"
+      },
+      "pgbouncer": {
+        "cpus": 0.5,
+        "mem_limit": "134217728"
+      },
+      "postgres": {
+        "cpus": 1.5,
+        "mem_limit": "1073741824"
+      },
+      "redis-cache": {
+        "cpus": 1,
+        "mem_limit": "402653184"
+      },
+      "redis-queue": {
+        "cpus": 1,
+        "mem_limit": "402653184"
+      },
+      "reverb": {
+        "cpus": 1,
+        "mem_limit": "536870912"
+      },
+      "scheduler": {
+        "cpus": 1,
+        "mem_limit": "536870912"
+      },
+      "traefik": {
+        "cpus": 1,
+        "mem_limit": "268435456"
+      }
+    },
+    "versions": {
+      "php": "8.5.12",
+      "laravel": "Laravel Framework 13.46.0",
+      "octane_workers": 3,
+      "postgres": "18.7(Debian18.7-1.pgdg13+2)",
+      "redis_queue": "8.10.3",
+      "redis_cache": "8.10.3",
+      "pgbouncer": "PgBouncer 1.26.1",
+      "reverb_replicas": 1
+    }
+  },
+  "metrics": {
+    "p50": 5.848,
+    "p90": 29.78,
+    "p95": 38.323,
+    "p99": 61.139,
+    "rps": 100,
+    "error_rate": 0,
+    "unit": "ms",
+    "http": {
+      "scope": "phase:baseline",
+      "p50": 5.848,
+      "p90": 29.78,
+      "p95": 38.323,
+      "p99": 61.139,
+      "avg": 11.74,
+      "min": 3.442,
+      "max": 90.152,
+      "requests": 3000,
+      "rps": 100,
+      "rps_basis": "requests / configured phase length (30s)",
+      "error_rate": 0
+    },
+    "phases": {
+      "baseline": {
+        "scope": "phase:baseline",
+        "p50": 5.848,
+        "p90": 29.78,
+        "p95": 38.323,
+        "p99": 61.139,
+        "avg": 11.74,
+        "min": 3.442,
+        "max": 90.152,
+        "requests": 3000,
+        "rps": 100,
+        "rps_basis": "requests / configured phase length (30s)",
+        "error_rate": 0
+      },
+      "spike": {
+        "scope": "phase:spike",
+        "p50": 22.584,
+        "p90": 881.702,
+        "p95": 1774.642,
+        "p99": 2390.263,
+        "avg": 289.7,
+        "min": 3.464,
+        "max": 2866.228,
+        "requests": 3477,
+        "rps": 96.58,
+        "rps_basis": "requests / configured phase length (36s)",
+        "error_rate": 0
+      },
+      "recovery": {
+        "scope": "phase:recovery",
+        "p50": 7.246,
+        "p90": 76.164,
+        "p95": 120.314,
+        "p99": 202.433,
+        "avg": 27.486,
+        "min": 3.344,
+        "max": 322.512,
+        "requests": 9000,
+        "rps": 100,
+        "rps_basis": "requests / configured phase length (90s)",
+        "error_rate": 0
+      },
+      "warmup": {
+        "scope": "phase:warmup",
+        "p50": 5.932,
+        "p90": 34.731,
+        "p95": 61.402,
+        "p99": 284.216,
+        "avg": 18.518,
+        "min": 3.401,
+        "max": 344.961,
+        "requests": 1999,
+        "rps": 99.95,
+        "rps_basis": "requests / configured phase length (20s)",
+        "error_rate": 0
+      }
+    },
+    "iterations": {
+      "count": 17476,
+      "rate": 95.28,
+      "dropped": 123
+    },
+    "counters": {
+      "lt_http_429": 0,
+      "lt_http_5xx": 0,
+      "lt_orders_created": 3500
+    },
+    "rates": {
+      "lt_unexpected_response": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 17476
+      },
+      "lt_unexpected_response{phase:baseline}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3000
+      },
+      "lt_unexpected_response{phase:recovery}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 9000
+      },
+      "lt_unexpected_response{phase:spike}": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3477
+      }
+    },
+    "trends": {},
+    "gauges": {},
+    "derived": {
+      "p95_budget_ms": 50,
+      "p95_budget_provisional": false,
+      "seconds_back_under_p95_budget": null,
+      "spike_peak_window_p95_ms": 2587.822,
+      "phase_starts_s": {
+        "baseline": 20,
+        "spike": 50,
+        "recovery": 86
+      },
+      "timeline": [
+        {
+          "window": 0,
+          "t_start_s": 0,
+          "p95": 262.218,
+          "max": 344.961,
+          "count": 499
+        },
+        {
+          "window": 1,
+          "t_start_s": 5,
+          "p95": 67.274,
+          "max": 157.264,
+          "count": 500
+        },
+        {
+          "window": 2,
+          "t_start_s": 10,
+          "p95": 37.129,
+          "max": 61.365,
+          "count": 500
+        },
+        {
+          "window": 3,
+          "t_start_s": 15,
+          "p95": 29.419,
+          "max": 44.964,
+          "count": 500
+        },
+        {
+          "window": 4,
+          "t_start_s": 20,
+          "p95": 38.16,
+          "max": 54.875,
+          "count": 500
+        },
+        {
+          "window": 5,
+          "t_start_s": 25,
+          "p95": 34.508,
+          "max": 69.135,
+          "count": 500
+        },
+        {
+          "window": 6,
+          "t_start_s": 30,
+          "p95": 28.208,
+          "max": 37.375,
+          "count": 500
+        },
+        {
+          "window": 7,
+          "t_start_s": 35,
+          "p95": 55.957,
+          "max": 90.152,
+          "count": 500
+        },
+        {
+          "window": 8,
+          "t_start_s": 40,
+          "p95": 33.987,
+          "max": 69.132,
+          "count": 500
+        },
+        {
+          "window": 9,
+          "t_start_s": 45,
+          "p95": 44.653,
+          "max": 67.097,
+          "count": 500
+        },
+        {
+          "window": 10,
+          "t_start_s": 50,
+          "p95": 77.109,
+          "max": 129.488,
+          "count": 500
+        },
+        {
+          "window": 11,
+          "t_start_s": 55,
+          "p95": 51.334,
+          "max": 114.153,
+          "count": 500
+        },
+        {
+          "window": 12,
+          "t_start_s": 60,
+          "p95": 32.2,
+          "max": 79.448,
+          "count": 500
+        },
+        {
+          "window": 13,
+          "t_start_s": 65,
+          "p95": 190.664,
+          "max": 282.501,
+          "count": 500
+        },
+        {
+          "window": 14,
+          "t_start_s": 70,
+          "p95": 1096.44,
+          "max": 1187.309,
+          "count": 491
+        },
+        {
+          "window": 15,
+          "t_start_s": 75,
+          "p95": 2587.822,
+          "max": 2866.228,
+          "count": 428
+        },
+        {
+          "window": 16,
+          "t_start_s": 80,
+          "p95": 1520.152,
+          "max": 1691.994,
+          "count": 458
+        },
+        {
+          "window": 17,
+          "t_start_s": 85,
+          "p95": 151.81,
+          "max": 255.593,
+          "count": 500
+        },
+        {
+          "window": 18,
+          "t_start_s": 90,
+          "p95": 63.119,
+          "max": 153.578,
+          "count": 500
+        },
+        {
+          "window": 19,
+          "t_start_s": 95,
+          "p95": 53.519,
+          "max": 91.934,
+          "count": 500
+        },
+        {
+          "window": 20,
+          "t_start_s": 100,
+          "p95": 126.488,
+          "max": 184.883,
+          "count": 500
+        },
+        {
+          "window": 21,
+          "t_start_s": 105,
+          "p95": 113.575,
+          "max": 218.535,
+          "count": 500
+        },
+        {
+          "window": 22,
+          "t_start_s": 110,
+          "p95": 74.232,
+          "max": 131.037,
+          "count": 500
+        },
+        {
+          "window": 23,
+          "t_start_s": 115,
+          "p95": 224.529,
+          "max": 322.512,
+          "count": 500
+        },
+        {
+          "window": 24,
+          "t_start_s": 120,
+          "p95": 62.244,
+          "max": 113.389,
+          "count": 500
+        },
+        {
+          "window": 25,
+          "t_start_s": 125,
+          "p95": 86.138,
+          "max": 128.005,
+          "count": 500
+        },
+        {
+          "window": 26,
+          "t_start_s": 130,
+          "p95": 141.3,
+          "max": 235.527,
+          "count": 500
+        },
+        {
+          "window": 27,
+          "t_start_s": 135,
+          "p95": 85.046,
+          "max": 163.163,
+          "count": 500
+        },
+        {
+          "window": 28,
+          "t_start_s": 140,
+          "p95": 77.996,
+          "max": 181.246,
+          "count": 500
+        },
+        {
+          "window": 29,
+          "t_start_s": 145,
+          "p95": 176.545,
+          "max": 242.825,
+          "count": 500
+        },
+        {
+          "window": 30,
+          "t_start_s": 150,
+          "p95": 131.861,
+          "max": 248.561,
+          "count": 500
+        },
+        {
+          "window": 31,
+          "t_start_s": 155,
+          "p95": 51.844,
+          "max": 113.937,
+          "count": 500
+        },
+        {
+          "window": 32,
+          "t_start_s": 160,
+          "p95": 179.389,
+          "max": 286.875,
+          "count": 500
+        },
+        {
+          "window": 33,
+          "t_start_s": 165,
+          "p95": 174.024,
+          "max": 248.766,
+          "count": 500
+        },
+        {
+          "window": 34,
+          "t_start_s": 170,
+          "p95": 49.228,
+          "max": 102.046,
+          "count": 500
+        },
+        {
+          "window": 35,
+          "t_start_s": 175,
+          "p95": 80.839,
+          "max": 118.082,
+          "count": 100
+        }
+      ]
+    }
+  },
+  "thresholds": [
+    {
+      "metric": "http_req_duration{phase:baseline}",
+      "expression": "p(95)<45",
+      "kind": "performance",
+      "value": 38.322993,
+      "passed": true,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "http_req_duration{phase:recovery}",
+      "expression": "p(95)<50",
+      "kind": "performance",
+      "value": 120.314421,
+      "passed": false,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "lt_unexpected_response{phase:baseline}",
+      "expression": "rate<0.01",
+      "kind": "performance",
+      "value": 0,
+      "passed": true,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    },
+    {
+      "metric": "lt_unexpected_response{phase:recovery}",
+      "expression": "rate<0.01",
+      "kind": "performance",
+      "value": 0,
+      "passed": true,
+      "provisional": false,
+      "status": "baseline",
+      "baseline_date": "2026-11-21",
+      "baseline_commit": "bccb35e18bfa471bd2ff561a1509663c1527b8e3"
+    }
+  ],
+  "checks": [
+    {
+      "name": "order accepted or out of stock",
+      "group": "",
+      "passes": 3500,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "me is 200",
+      "group": "",
+      "passes": 1750,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "own orders are 200",
+      "group": "",
+      "passes": 875,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "list is 200",
+      "group": "",
+      "passes": 11351,
+      "fails": 0,
+      "rate": 1
+    },
+    {
+      "name": "list has data[]",
+      "group": "",
+      "passes": 11351,
+      "fails": 0,
+      "rate": 1
+    }
+  ],
+  "invariants": {
+    "queues": {
+      "drained": true,
+      "elapsed_seconds": 84.397,
+      "polls": 169,
+      "backlog": 0,
+      "seconds_between_k6_end_and_measurement_start": 0,
+      "failed_jobs": 77
+    },
+    "orders": {
+      "ok": true,
+      "orders_checked": 3500,
+      "violation_count": 0,
+      "violations": []
+    },
+    "app_metrics": {
+      "snapshot_file": "spike-default-20261219T150940Z.metrics.prom",
+      "sample_lines": 390,
+      "aghigh_metrics_series": 367
+    },
+    "resources": {
+      "sampler_file": "spike-default-20261219T150940Z.samples.ndjson",
+      "samples": 12,
+      "window_seconds": 172,
+      "note": "slope_per_hour = least squares over the whole sampler window; null below 3 samples. Units: bytes, connections, percent.",
+      "redis": {
+        "queue_used_memory_bytes": {
+          "samples": 12,
+          "first": 121738632,
+          "last": 144251728,
+          "min": 121738632,
+          "peak": 144251728,
+          "slope_per_hour": 491297991.35
+        },
+        "cache_used_memory_bytes": {
+          "samples": 12,
+          "first": 1635456,
+          "last": 1866152,
+          "min": 1635456,
+          "peak": 1886984,
+          "slope_per_hour": 1695780.36
+        }
+      },
+      "postgres": {
+        "connections": {
+          "samples": 12,
+          "first": 9,
+          "last": 9,
+          "min": 9,
+          "peak": 9,
+          "slope_per_hour": 0
+        }
+      },
+      "pgbouncer": {
+        "cl_active": {
+          "samples": 12,
+          "first": 6,
+          "last": 10,
+          "min": 6,
+          "peak": 11,
+          "slope_per_hour": 33.86
+        },
+        "cl_waiting": {
+          "samples": 12,
+          "first": 0,
+          "last": 0,
+          "min": 0,
+          "peak": 0,
+          "slope_per_hour": 0
+        },
+        "sv_active": {
+          "samples": 12,
+          "first": 0,
+          "last": 0,
+          "min": 0,
+          "peak": 3,
+          "slope_per_hour": 14.71
+        },
+        "sv_idle": {
+          "samples": 12,
+          "first": 3,
+          "last": 7,
+          "min": 3,
+          "peak": 7,
+          "slope_per_hour": 30.64
+        },
+        "maxwait_seconds": {
+          "samples": 12,
+          "first": 0,
+          "last": 0,
+          "min": 0,
+          "peak": 0,
+          "slope_per_hour": 0
+        }
+      },
+      "app_metrics": {
+        "aghigh_metrics_series": {
+          "samples": 12,
+          "first": 50,
+          "last": 367,
+          "min": 50,
+          "peak": 367,
+          "slope_per_hour": 2990.89
+        }
+      },
+      "containers": {
+        "aghigh-app-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 237397606,
+            "last": 251553382,
+            "min": 237397606,
+            "peak": 260885708,
+            "slope_per_hour": 64150039.7
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 1.09,
+            "last": 54.16,
+            "min": 1.09,
+            "peak": 61.92,
+            "slope_per_hour": 458.51
+          },
+          "pids": {
+            "samples": 12,
+            "first": 15,
+            "last": 15,
+            "min": 15,
+            "peak": 15,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-horizon-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 467140608,
+            "last": 687131852,
+            "min": 467140608,
+            "peak": 739455795,
+            "slope_per_hour": 2331725191.17
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 1.14,
+            "last": 20.50,
+            "min": 1.14,
+            "peak": 64.75,
+            "slope_per_hour": 70.1
+          },
+          "pids": {
+            "samples": 12,
+            "first": 9,
+            "last": 13,
+            "min": 9,
+            "peak": 14,
+            "slope_per_hour": 41.96
+          }
+        },
+        "aghigh-mailpit-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 42886758,
+            "last": 44491079,
+            "min": 42886758,
+            "peak": 44973424,
+            "slope_per_hour": 30911558.64
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.00,
+            "last": 0.00,
+            "min": 0.00,
+            "peak": 2.87,
+            "slope_per_hour": 13.29
+          },
+          "pids": {
+            "samples": 12,
+            "first": 11,
+            "last": 11,
+            "min": 11,
+            "peak": 11,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-pgbouncer-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 11827937,
+            "last": 12907970,
+            "min": 11827937,
+            "peak": 13673431,
+            "slope_per_hour": 24507578.13
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.02,
+            "last": 13.98,
+            "min": 0.02,
+            "peak": 26.77,
+            "slope_per_hour": 89.06
+          },
+          "pids": {
+            "samples": 12,
+            "first": 1,
+            "last": 1,
+            "min": 1,
+            "peak": 1,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-postgres-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 275356057,
+            "last": 277558067,
+            "min": 275356057,
+            "peak": 277558067,
+            "slope_per_hour": 39541182.67
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 5.08,
+            "last": 12.01,
+            "min": 5.08,
+            "peak": 30.76,
+            "slope_per_hour": -46.81
+          },
+          "pids": {
+            "samples": 12,
+            "first": 17,
+            "last": 17,
+            "min": 17,
+            "peak": 17,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-redis-cache-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 7090470,
+            "last": 6488588,
+            "min": 6463422,
+            "peak": 7090470,
+            "slope_per_hour": -3800958.43
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.60,
+            "last": 1.65,
+            "min": 0.60,
+            "peak": 4.37,
+            "slope_per_hour": -3.85
+          },
+          "pids": {
+            "samples": 12,
+            "first": 6,
+            "last": 6,
+            "min": 6,
+            "peak": 6,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-redis-queue-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 279130931,
+            "last": 282800947,
+            "min": 278292070,
+            "peak": 282800947,
+            "slope_per_hour": 92625234.03
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.97,
+            "last": 11.67,
+            "min": 0.97,
+            "peak": 18.75,
+            "slope_per_hour": 85.85
+          },
+          "pids": {
+            "samples": 12,
+            "first": 6,
+            "last": 6,
+            "min": 6,
+            "peak": 6,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-reverb-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 54735667,
+            "last": 56056872,
+            "min": 54473523,
+            "peak": 56056872,
+            "slope_per_hour": 43586964.99
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.02,
+            "last": 0.00,
+            "min": 0.00,
+            "peak": 0.02,
+            "slope_per_hour": -0.38
+          },
+          "pids": {
+            "samples": 12,
+            "first": 1,
+            "last": 1,
+            "min": 1,
+            "peak": 1,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-scheduler-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 101355356,
+            "last": 101177098,
+            "min": 101082726,
+            "peak": 101449728,
+            "slope_per_hour": 941713.18
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.75,
+            "last": 0.46,
+            "min": 0.43,
+            "peak": 0.75,
+            "slope_per_hour": -2.8
+          },
+          "pids": {
+            "samples": 12,
+            "first": 3,
+            "last": 3,
+            "min": 3,
+            "peak": 3,
+            "slope_per_hour": 0
+          }
+        },
+        "aghigh-traefik-1": {
+          "mem_bytes": {
+            "samples": 12,
+            "first": 18696110,
+            "last": 80719380,
+            "min": 18696110,
+            "peak": 80950067,
+            "slope_per_hour": 1408733663.3
+          },
+          "cpu_pct": {
+            "samples": 12,
+            "first": 0.00,
+            "last": 7.50,
+            "min": 0.00,
+            "peak": 9.82,
+            "slope_per_hour": 44.07
+          },
+          "pids": {
+            "samples": 12,
+            "first": 9,
+            "last": 9,
+            "min": 9,
+            "peak": 9,
+            "slope_per_hour": 0
+          }
+        }
+      },
+      "reverb": {
+        "aghigh-reverb-1": {
+          "established_sockets": {
+            "samples": 12,
+            "first": 0,
+            "last": 0,
+            "min": 0,
+            "peak": 0,
+            "slope_per_hour": 0
+          },
+          "open_fds": {
+            "samples": 12,
+            "first": 15,
+            "last": 15,
+            "min": 15,
+            "peak": 15,
+            "slope_per_hour": 0
+          }
+        }
+      }
+    },
+    "verdict": {
+      "passed": false,
+      "expected_violations": false,
+      "failures": [
+        "1 assertion/baseline threshold(s) failed (see .thresholds)"
+      ],
+      "k6_exit_code": 99
+    }
+  },
+  "notes": [
+    "metrics.p50..p99/rps/error_rate describe the BASELINE phase; spike and recovery are under metrics.phases.",
+    "k6 dropped 123 iterations: the load generator (or maxVUs) could not keep the arrival rate, so the applied load was lower than configured.",
+    "p95 did not return under the budget within the recovery window: lengthen RECOVERY or look at the queue drain time."
+  ]
+}

@@ -5,6 +5,8 @@
 #   make k6-repeat TARGET=k6-order-flood ARGS="STRATEGY=atomic" RUNS=3
 # RESET=0 skips the reset between runs (only for read-only scenarios such as catalog). A failing run stops the
 # series: an incomplete series is not summarized as if it were complete.
+# CONTINUE_ON_FAIL=1 keeps going after a failing run (stress series whose thresholds are expected to fail);
+# the verdict of every run stays in its own result file.
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
@@ -20,7 +22,7 @@ for i in $(seq 1 "$RUNS"); do
   echo "== repeat $i/$RUNS: $TARGET ${ARGS:-}"
   if [ "$RESET" = 1 ]; then make --no-print-directory loadtest-reset; fi
   # shellcheck disable=SC2086
-  make --no-print-directory "$TARGET" ${ARGS:-}
+  make --no-print-directory "$TARGET" ${ARGS:-} || { [ "${CONTINUE_ON_FAIL:-0}" = 1 ] || exit 1; }
   if [ "$i" -lt "$RUNS" ]; then
     echo "== cooldown ${COOLDOWN}s"
     sleep "$COOLDOWN"
