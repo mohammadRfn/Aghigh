@@ -6,6 +6,11 @@
       - deploy_ci_public_key | length > 0
     fail_msg: "Set admin_ssh_public_keys and deploy_ci_public_key in group_vars first: this role disables root and password logins."
 
+# Assumption A9 of docs/runbook.md: the timer times in role app are server local time, so the clock must be UTC.
+- name: Server time zone is UTC
+  community.general.timezone:
+    name: UTC
+
 - name: Point apt at a mirror (only when apt_mirror_url is set)
   ansible.builtin.replace:
     path: /etc/apt/sources.list.d/ubuntu.sources
