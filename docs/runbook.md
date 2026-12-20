@@ -101,7 +101,7 @@ ansible-playbook playbook.yml --ask-vault-pass --check --diff          # must re
 ```
 
 - Secrets to generate first: `APP_KEY` (`php artisan key:generate --show` in the dev container), JWT keys
-  (`php artisan identity:jwt-keys --kid=k1`, copy `storage/jwt/k1.*` into the vault), Reverb id/key/secret,
+  (`php artisan identity:jwt-keys --kid=k1`, put `base64 -w0 storage/jwt/k1.private` and `k1.public` into the vault: the files are raw bytes, not text), Reverb id/key/secret,
   database, Redis, webhook, metrics and Horizon admin tokens (`openssl rand -hex 32`; letters and digits only,
   some are interpolated into SQL), the backup cipher passphrase (store a copy **outside** the server).
 - After the first run root and password logins are disabled: set `ansible_user` to the admin user (`ops`).

@@ -58,23 +58,6 @@
     mode: "0644"
   no_log: true
 
-- name: JWT private key
-  ansible.builtin.copy:
-    dest: "{{ aghigh_root }}/shared/jwt/{{ jwt_active_kid }}.private"
-    content: "{{ vault_jwt_private_key }}"
-    owner: "{{ app_container_uid }}"
-    group: root
-    mode: "0400"
-  no_log: true
-
-- name: JWT public key
-  ansible.builtin.copy:
-    dest: "{{ aghigh_root }}/shared/jwt/{{ jwt_active_kid }}.public"
-    content: "{{ vault_jwt_public_key }}"
-    owner: "{{ app_container_uid }}"
-    group: root
-    mode: "0444"
-
 - name: Deploy knobs (sourced by scripts/deploy/lib.sh; no secrets)
   ansible.builtin.copy:
     dest: "{{ aghigh_root }}/shared/deploy.env"
