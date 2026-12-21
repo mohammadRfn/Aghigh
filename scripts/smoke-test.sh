@@ -32,6 +32,7 @@ pass() { printf 'ok    %s\n' "$*"; }
 flunk() { printf 'FAIL  %s\n' "$*"; fail=1; }
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+flunk "REHEARSAL ONLY: deliberate failure to exercise the automatic rollback (never merge this branch)"
 
 # 1. Liveness, with retries.
 code=000
