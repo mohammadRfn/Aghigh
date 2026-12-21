@@ -122,6 +122,8 @@ ansible-playbook playbook.yml --ask-vault-pass --check --diff          # must re
    printed digest and `pgbackrest version` in docs/deploy/image-digests.md.
 2. Rehearse with the staging CA first: `acme_ca_server` = staging URL, `acme_storage_file: acme-staging.json`,
    `ansible-playbook playbook.yml --tags app`. The smoke test then runs with `SMOKE_INSECURE=1` automatically.
+   The Deploy workflow runs its own probe and smoke test on the GitHub runner: set the environment variable
+   `SMOKE_INSECURE=1` (Settings -> Environments -> production) for the rehearsal and delete it before the production CA.
 3. Merge to `main`. CI runs, then the Deploy workflow builds `aghigh-app:<sha>`, pushes it and runs
    `ssh deploy@host "deploy <sha>"`. By hand: `ssh ops@host`, then `sudo -u deploy /usr/local/bin/aghigh-deploy deploy <sha>`.
    On an empty server this creates the volumes, runs the Postgres init scripts (roles), migrates, starts everything.
