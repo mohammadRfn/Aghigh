@@ -10,6 +10,8 @@
 #                                 against the fingerprint shown on the server console. Never scanned at deploy time.
 #   vars     DEPLOY_HOST, DEPLOY_USER (default deploy), DEPLOY_PORT (default 22), APP_DOMAIN,
 #            REGISTRY (default ghcr.io), REGISTRY_PREFIX (mirror for the base image, with trailing slash; default empty)
+#            SMOKE_INSECURE (optional): 1 only while rehearsing with the Let's Encrypt STAGING CA, so the runner-side
+#                                 probe and smoke test accept its untrusted certificate; unset = certificates are verified
 name: Deploy
 
 on:
@@ -149,6 +151,9 @@ jobs:
       DEPLOY_USER: ${{ vars.DEPLOY_USER || 'deploy' }}
       DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
       ALLOW_INFRA_RECREATE: ${{ inputs.allow_infra_recreate && '1' || '0' }}
+      # Rehearsal with the Let's Encrypt STAGING CA only (environment variable SMOKE_INSECURE=1): curl -k in the probe and the smoke test
+      INSECURE: ${{ vars.SMOKE_INSECURE == '1' && '1' || '0' }}
+      SMOKE_INSECURE: ${{ vars.SMOKE_INSECURE == '1' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
