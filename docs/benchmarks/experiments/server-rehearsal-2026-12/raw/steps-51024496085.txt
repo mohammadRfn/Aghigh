@@ -1,0 +1,22 @@
+2026-12-22T09:42:27Z [deploy] deploy 6632e4ce9a1e4a57b68e194e77a246ef11fcb781 (current: 8de16de2de0184f245020ef6a77be9758b1b4592)
+2026-12-22T09:42:28Z [deploy] ==> verify merged compose model
+2026-12-22T09:42:30Z [deploy] ==> environment guards
+2026-12-22T09:42:30Z [deploy] WARNING: PAYMENT_GATEWAY=fake. There is NO real payment gateway in this codebase; the fake one declines by design (PAYMENT_FAKE_FAILURE_RATE=0.02).
+2026-12-22T09:42:30Z [deploy] ==> infrastructure drift check
+2026-12-22T09:42:37Z [deploy] ==> infrastructure up
+2026-12-22T09:42:38Z [deploy] ==> redis requires a password
+2026-12-22T09:42:42Z [deploy] ==> migrate (one-off container, migrator role)
+2026-12-22T09:42:46Z [deploy] ==> horizon
+2026-12-22T09:42:57Z [deploy] ==> scheduler
+2026-12-22T09:43:00Z [deploy] ==> rolling restart: app
+2026-12-22T09:43:01Z [deploy] roll: app 1 old -> 1 new container(s) of ghcr.io/mohammadrfn/aghigh-app:6632e4ce9a1e4a57b68e194e77a246ef11fcb781
+2026-12-22T09:43:22Z [deploy] roll: traffic moved to the new app container(s), draining the old ones for 15s
+2026-12-22T09:43:38Z [deploy] roll: app done
+2026-12-22T09:43:38Z [deploy] ==> rolling restart: reverb
+2026-12-22T09:43:39Z [deploy] roll: reverb 1 old -> 1 new container(s) of ghcr.io/mohammadrfn/aghigh-app:6632e4ce9a1e4a57b68e194e77a246ef11fcb781
+2026-12-22T09:44:01Z [deploy] roll: traffic moved to the new reverb container(s), draining the old ones for 15s
+2026-12-22T09:44:17Z [deploy] roll: reverb done
+2026-12-22T09:44:17Z [deploy] ==> edge and remaining services
+2026-12-22T09:44:17Z [deploy] ==> APP_DEBUG is off
+2026-12-22T09:44:19Z [deploy] ==> smoke test
+2026-12-22T09:44:22Z [deploy] OK: 6632e4ce9a1e4a57b68e194e77a246ef11fcb781 is live

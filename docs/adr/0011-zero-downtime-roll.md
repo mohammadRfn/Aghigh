@@ -1,7 +1,7 @@
 # ADR 0011: zero-downtime roll with Traefik's file provider instead of docker-rollout
 
-Status: accepted (Task 11). The mechanism is `UNTESTED` until the first rehearsal with
-`scripts/zero-downtime-check.sh`.
+Status: accepted (Task 11). Rehearsed on a real server on 2026-12-21/22 with `scripts/zero-downtime-check.sh`,
+HTTP only and under light load ([record](../benchmarks/experiments/server-rehearsal-2026-12/README.md)).
 
 ## Context
 

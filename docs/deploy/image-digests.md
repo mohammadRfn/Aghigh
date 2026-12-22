@@ -27,15 +27,19 @@ Sanity check of the method: `edoburu/pgbouncer:latest` resolved to the digest `c
 | `oliver006/redis_exporter:v1.97.0-alpine` | `sha256:ae30be386ab25600a8b222538a868d1b156b7e411073f7d2d5208fe79cc98d81` | `redis-exporter-queue`, `redis-exporter-cache` |
 | `grafana/k6:1.6.1` | `sha256:a5ad6bc089a08d77c3ec49f3db8c6fa7a148e4073efcac44c675dbaf3568d8e1` | not used in production (profile `loadtest`); listed for the record |
 
-Not verified here: that these digests were pulled and started (no Docker in the authoring environment). The first
-`docker compose pull` on a real host is that check. `UNTESTED`.
+The server rehearsal of 2026-12-21/22 started the pinned `redis`, `traefik` and `pgbouncer` images on a real
+host. The observability images were not started there: `UNTESTED`.
 
 ## Images built from this repository
 
 | Image | Tag | Recorded values |
 |---|---|---|
 | `ghcr.io/<owner>/aghigh-app` | git SHA (40 hex) | built by `.github/workflows/deploy.yml`, target `prod` |
-| `ghcr.io/<owner>/aghigh-postgres` | `18-pgbackrest-<n>`, set by hand | digest: `TODO` after the first run of `.github/workflows/postgres-image.yml`; `pgbackrest version`: `TODO` (printed in the run summary; then pin `PGBACKREST_VERSION` in `docker/postgres/Dockerfile`) |
+| `ghcr.io/<owner>/aghigh-postgres` | `18-pgbackrest-<n>`, set by hand | `18-pgbackrest-2`: `sha256:7512b20ed0094586fd6991a569e59b3d4ab61a08761e5eaf1ff09a1fcf4fc3fb`, pgBackRest 2.60.1, PostgreSQL 18.7 (run 50765859122). Do not use `-1`: it was pushed twice |
+
+The app image of 6632e4c that ran on the rehearsal server was
+`sha256:9f71200fdeed8001c4b447bbe6c44239dd64ef655420ad733cdfb0be2c3fd069`. A new dispatch of the same SHA
+rebuilds it under a new digest.
 
 ## Updating a pin
 

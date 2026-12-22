@@ -1,0 +1,18 @@
+2026-12-21T20:44:04Z [deploy] deploy 8de16de2de0184f245020ef6a77be9758b1b4592 (current: none)
+2026-12-21T20:44:04Z [deploy] ==> verify merged compose model
+2026-12-21T20:44:07Z [deploy] ==> environment guards
+2026-12-21T20:44:07Z [deploy] WARNING: PAYMENT_GATEWAY=fake. There is NO real payment gateway in this codebase; the fake one declines by design (PAYMENT_FAKE_FAILURE_RATE=0.02).
+2026-12-21T20:44:07Z [deploy] ==> infrastructure drift check
+2026-12-21T20:44:12Z [deploy] ==> infrastructure up
+2026-12-21T20:44:19Z [deploy] ==> redis requires a password
+2026-12-21T20:44:23Z [deploy] ==> migrate (one-off container, migrator role)
+2026-12-21T20:44:28Z [deploy] ==> horizon
+2026-12-21T20:44:37Z [deploy] ==> scheduler
+2026-12-21T20:44:39Z [deploy] ==> rolling restart: app
+2026-12-21T20:44:39Z [deploy] roll: app is not running, starting 1 container(s)
+2026-12-21T20:44:46Z [deploy] ==> rolling restart: reverb
+2026-12-21T20:44:47Z [deploy] roll: reverb is not running, starting 1 container(s)
+2026-12-21T20:44:54Z [deploy] ==> edge and remaining services
+2026-12-21T20:44:56Z [deploy] ==> APP_DEBUG is off
+2026-12-21T20:44:58Z [deploy] ==> smoke test
+2026-12-21T20:45:00Z [deploy] OK: 8de16de2de0184f245020ef6a77be9758b1b4592 is live

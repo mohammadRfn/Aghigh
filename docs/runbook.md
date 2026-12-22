@@ -5,7 +5,8 @@ two Redis roles. No Deployer, no symlink releases, no Nginx, PHP-FPM or Supervis
 
 **Legend.** `UNTESTED` = written and linted, never executed against a real host. `TODO(measure)` = a number that
 nobody measured yet, with the command that produces it. Numbers in this file come from `docs/benchmarks/`
-(one laptop, 2026-11-19 to 2026-11-21, **not transferable in absolute terms**) or are marked as configuration.
+(one laptop, 2026-11-19 to 2026-11-21, **not transferable in absolute terms**), from the server rehearsal
+of 2026-12-21/22 ([record](benchmarks/experiments/server-rehearsal-2026-12/README.md), not transferable either), or are marked as configuration.
 
 ## 1. Assumptions
 
@@ -18,7 +19,7 @@ They were not answered when this was written, so these defaults were assumed. Ch
 | A1 | One Ubuntu 24.04 VPS with normal internet access (not inside a restricted network), public IPv4, ports 22/80/443 reachable | restricted network: `REGISTRY_PREFIX` / `registry_prefix` (trailing slash), `docker_registry_mirrors`, `apt_mirror_url`, `apt_security_mirror_url`, `docker_repo_base_url`, Dockerfile args `APT_MIRROR_DEBIAN` / `APT_MIRROR_PGDG`, `ANSIBLE_GALAXY_SERVER` |
 | A2 | A real domain whose A record points at the server: placeholder `aghigh.example.com` (API) and `https://app.example.com` (frontend origin). Let's Encrypt cannot issue for a bare IP | `app_domain`, `frontend_origin` |
 | A3 | Let's Encrypt is reachable from the server and the HTTP-01 challenge on port 80 works | `acme_ca_server` (staging for rehearsals), another ACME CA, or DNS-01 (not implemented) |
-| A4 | Registry = GHCR (`ghcr.io/<owner>/aghigh-app`, `aghigh-postgres`), private packages, the server logs in once with a read-only token | `app_image_repo`, `postgres_backup_image`, repository variable `REGISTRY` |
+| A4 | Registry = GHCR (`ghcr.io/<owner>/aghigh-app`, `aghigh-postgres`). Written for private packages with a read-only token on the server; in the rehearsal both were public and needed no login | `app_image_repo`, `postgres_backup_image`, repository variable `REGISTRY` |
 | A5 | Off-server backup target = an S3-compatible bucket (path-style). SFTP is supported by the same template | `backup_repo_type: sftp` and the `backup_sftp_*` variables |
 | A6 | SMTP provider = any authenticated SMTP relay on port 587 (STARTTLS); placeholder `smtp.example.com` | `smtp_*`, `vault_smtp_*` |
 | A7 | One node. No replica, no load balancer in front, no IPv6 publishing (`0.0.0.0` only) | out of scope |
@@ -26,7 +27,7 @@ They were not answered when this was written, so these defaults were assumed. Ch
 | A9 | The server clock is UTC (timer times below are server local time) | `app_timers` in `ansible/roles/app/defaults/main.yml` |
 | A10 | The prod image is built with the Dockerfile default `UID=1000`; host directories the containers write to are owned by uid 1000 | `app_container_uid` |
 | A11 | Observability (Grafana, Prometheus, Loki, GlitchTip) is optional on this host and off by default | `compose_profiles: observability` |
-| A12 | GitHub-hosted runners can reach the server on port 22 | self-hosted runner, or run `ssh deploy@host deploy <sha>` by hand |
+| A12 | GitHub-hosted runners can reach the server on port 22 (confirmed in the rehearsal, server in Iran) | self-hosted runner, or run `ssh deploy@host deploy <sha>` by hand |
 
 Facts in the task text that the repository contradicts (verified in the code, followed the code):
 
@@ -79,11 +80,11 @@ Facts in the task text that the repository contradicts (verified in the code, fo
 | `ansible-playbook --syntax-check`, `ansible-lint` | clean (ansible-core 2.19, ansible-lint 26.11) |
 | `php -l` on changed PHP, `php scripts/check-migrations.php` on the 12 real migrations and on a synthetic bad one | ran (PHP 8.4 CLI): 1 finding in `down()`; 7 of 7 planted violations caught, ignore marker honoured |
 | Image digests | resolved from the registries on 2026-11-26 (docs/deploy/image-digests.md) |
-| `docker compose -f compose.yaml -f compose.prod.yml config` | `UNTESTED` (no Docker where this was written). CI job `deploy-lint` runs `verify-compose.sh`; locally `make prod-config` |
-| `ansible-playbook --check --diff` twice against an Ubuntu 24.04 VM | `UNTESTED` (WSL2 is not equivalent: UFW, sysctl, THP) |
+| `docker compose -f compose.yaml -f compose.prod.yml config` | CI job `deploy-lint` and every successful release on the server run `verify-compose.sh` (Compose v5.8.1 there) |
+| `ansible-playbook --check --diff` | ran once for the whole playbook on the Ubuntu 26.04.1 VPS, `changed=0`. The planned double run on 24.04 is `UNTESTED` |
 | Pint, Larastan, Pest for the three PHP changes and `tests/Feature/HorizonGateTest.php` | `UNTESTED`: run `make lint stan test` |
-| Zero-downtime roll, automatic rollback, smoke test, retention | `UNTESTED`: first rehearsal, section 6 |
-| pgBackRest stanza, backup, restore test, PITR | `UNTESTED`: section 9 |
+| Zero-downtime roll, automatic rollback, smoke test | rehearsed 2026-12-21/22, HTTP only, light load ([record](benchmarks/experiments/server-rehearsal-2026-12/README.md)). Rollback after a failed migration or healthcheck, and pruning beyond 5 releases, are `UNTESTED` |
+| pgBackRest stanza, backup, restore test, PITR | `UNTESTED`: section 9 (skipped in the rehearsal, no backup target) |
 | Sentry timeouts, `PGOPTIONS` in the migrate container, Horizon dashboard through the admin entrypoint | `UNTESTED` |
 
 ## 4. First-time server setup
@@ -127,6 +128,8 @@ ansible-playbook playbook.yml --ask-vault-pass --check --diff          # must re
 3. Merge to `main`. CI runs, then the Deploy workflow builds `aghigh-app:<sha>`, pushes it and runs
    `ssh deploy@host "deploy <sha>"`. By hand: `ssh ops@host`, then `sudo -u deploy /usr/local/bin/aghigh-deploy deploy <sha>`.
    On an empty server this creates the volumes, runs the Postgres init scripts (roles), migrates, starts everything.
+   On the rehearsal VPS Postgres restarted once during its very first boot and `up --wait` failed; running the
+   deploy again succeeded (cause unknown).
 4. Backups: `sudo -u deploy /opt/aghigh/app/scripts/backup/backup.sh stanza-create`, then `check`, then `full`.
    Until the stanza exists `archive_command` fails and WAL accumulates (bounded by `PGBACKREST_ARCHIVE_PUSH_QUEUE_MAX`).
 5. Run the restore test once by hand: `sudo systemctl start aghigh-restore-test.service; journalctl -u aghigh-restore-test -f`.
@@ -155,7 +158,8 @@ Exit codes: 0 live, 1 failed and previous release serving, 2 rollback failed too
 
 **Zero downtime is a claim until proven.** The workflow runs `scripts/zero-downtime-check.sh` for the whole deploy
 (constant 5 requests/s to `/up`, 1 request/s to `/api/v1/products?per_page=1`; rates are configuration) and fails
-the run on a single non-2xx answer or connection error. First rehearsal result: `UNTESTED`. Locally against the
+the run on a single non-2xx answer or connection error. Rehearsed 2026-12-21/22: no failed request in two
+rolling deploys, one rollback and one failed deploy ([record and limits](benchmarks/experiments/server-rehearsal-2026-12/README.md)). Locally against the
 dev stack: `make zero-downtime-check BASE_URL=http://localhost:8000 DURATION=120` while restarting things.
 
 - Scope: **HTTP only.** A Reverb replica that stops closes its WebSockets by design; clients reconnect with
@@ -172,11 +176,11 @@ docs/queues.md counts 15 clients in steady state, of which 2 are Octane workers,
 `OCTANE_WORKERS x APP_SCALE` clients on paper). `deploy.sh` samples `pg_stat_activity` and `SHOW POOLS` during
 every deploy (`scripts/deploy/conn-budget.sh`) and prints the peaks.
 
-| During a deploy | Value | Compare with (docs/benchmarks/capacity-handoff.md, laptop, under load, not during a deploy) |
+| During a release (rehearsal, probe load only) | Value | Compare with (docs/benchmarks/capacity-handoff.md, laptop, under load, not during a deploy) |
 |---|---|---|
-| PgBouncer `sv_active` peak | `TODO(measure)`: read "peaks during this deploy" in the deploy log, or `/opt/aghigh/state/conn-budget-<sha>.log` | row 4: peak 3 / 2 / 2 of pool 20 (spike, 3 runs) |
-| PgBouncer `cl_waiting` peak | `TODO(measure)`: same | row 5: 0 / 0 / 0 |
-| Postgres client backends peak | `TODO(measure)`: same | row 6: 9 / 9 / 9 (spike); `max_connections` was not read in that series |
+| PgBouncer `sv_active` peak | 0 in every 2 s sample (short transactions can be missed) | row 4: peak 3 / 2 / 2 of pool 20 (spike, 3 runs) |
+| PgBouncer `cl_waiting` peak | 0 | row 5: 0 / 0 / 0 |
+| Postgres client backends peak | 2 to 3, one of them the sampler itself | row 6: 9 / 9 / 9 (spike); `max_connections` was not read in that series |
 
 ## 7. Rollback
 
@@ -191,7 +195,8 @@ Or the Deploy workflow with `action = rollback`. It restores the compose files o
 re-runs the release **without migrations**. It never runs `migrate:rollback`: the schema stays at the newer
 version and the older code must work with it, which is what docs/migration-policy.md guarantees.
 The last 5 deployed SHAs keep their images locally, so a rollback needs no registry. `ssh deploy@<host> status`
-shows current, previous and history. `UNTESTED`.
+shows current, previous and history. The workflow rollback ran once in the rehearsal, and the automatic
+rollback once after a failed smoke test. The two by-hand commands above are `UNTESTED`.
 
 If the failed deploy used `--allow-infra-recreate`, roll back with `ALLOW_INFRA_RECREATE=1` in the environment.
 
