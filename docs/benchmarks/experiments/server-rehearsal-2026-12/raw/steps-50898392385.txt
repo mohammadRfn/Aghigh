@@ -1,0 +1,22 @@
+2026-12-21T21:03:35Z [rollback] rollback 8de16de2de0184f245020ef6a77be9758b1b4592 (current: 59bbb297779db0d69db0f893eb6808be3de459c2)
+2026-12-21T21:03:36Z [rollback] ==> verify merged compose model
+2026-12-21T21:03:38Z [rollback] ==> environment guards
+2026-12-21T21:03:38Z [rollback] WARNING: PAYMENT_GATEWAY=fake. There is NO real payment gateway in this codebase; the fake one declines by design (PAYMENT_FAKE_FAILURE_RATE=0.02).
+2026-12-21T21:03:38Z [rollback] ==> infrastructure drift check
+2026-12-21T21:03:45Z [rollback] ==> infrastructure up
+2026-12-21T21:03:47Z [rollback] ==> redis requires a password
+2026-12-21T21:03:50Z [rollback] ==> migrations skipped (rollback)
+2026-12-21T21:03:50Z [rollback] ==> horizon
+2026-12-21T21:04:01Z [rollback] ==> scheduler
+2026-12-21T21:05:00Z [rollback] ==> rolling restart: app
+2026-12-21T21:05:01Z [rollback] roll: app 1 old -> 1 new container(s) of ghcr.io/mohammadrfn/aghigh-app:8de16de2de0184f245020ef6a77be9758b1b4592
+2026-12-21T21:05:22Z [rollback] roll: traffic moved to the new app container(s), draining the old ones for 15s
+2026-12-21T21:05:38Z [rollback] roll: app done
+2026-12-21T21:05:38Z [rollback] ==> rolling restart: reverb
+2026-12-21T21:05:39Z [rollback] roll: reverb 1 old -> 1 new container(s) of ghcr.io/mohammadrfn/aghigh-app:8de16de2de0184f245020ef6a77be9758b1b4592
+2026-12-21T21:05:59Z [rollback] roll: traffic moved to the new reverb container(s), draining the old ones for 15s
+2026-12-21T21:06:16Z [rollback] roll: reverb done
+2026-12-21T21:06:16Z [rollback] ==> edge and remaining services
+2026-12-21T21:06:17Z [rollback] ==> APP_DEBUG is off
+2026-12-21T21:06:18Z [rollback] ==> smoke test
+2026-12-21T21:06:23Z [rollback] OK: 8de16de2de0184f245020ef6a77be9758b1b4592 is live

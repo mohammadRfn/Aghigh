@@ -1,0 +1,4 @@
+zero-downtime check: 1674 requests in 284 s (rate 5/s to /up, catalog every 5th tick)
+  connection errors/timeouts: 0
+  non-2xx responses:          0
+PASSED: no failed request (HTTP scope only; WebSockets reconnect by design)
