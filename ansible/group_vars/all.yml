@@ -18,6 +18,7 @@ registry_prefix: ""             # REGISTRY_PREFIX for compose images; keep the t
 # ---- application ----
 app_domain: aghigh.example.com
 frontend_origin: https://app.example.com
+frontend_domain: ""   # set to route the web frontend container through Traefik
 acme_email: ops@example.com
 acme_ca_server: https://acme-v02.api.letsencrypt.org/directory   # rehearsal: https://acme-staging-v02.api.letsencrypt.org/directory
 acme_storage_file: acme.json                                      # rehearsal: acme-staging.json
