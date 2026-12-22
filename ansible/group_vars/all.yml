@@ -22,7 +22,7 @@ acme_email: ops@example.com
 acme_ca_server: https://acme-v02.api.letsencrypt.org/directory   # rehearsal: https://acme-staging-v02.api.letsencrypt.org/directory
 acme_storage_file: acme.json                                      # rehearsal: acme-staging.json
 app_image_repo: ghcr.io/mohammadrfn/aghigh-app
-postgres_backup_image: ghcr.io/mohammadrfn/aghigh-postgres:18-pgbackrest-1
+postgres_backup_image: ghcr.io/mohammadrfn/aghigh-postgres:18-pgbackrest-2
 compose_profiles: ""            # "observability" to run Grafana/Prometheus/Loki/GlitchTip on this host
 app_scale: 1
 reverb_scale: 1

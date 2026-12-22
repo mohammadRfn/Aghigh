@@ -119,7 +119,7 @@ ansible-playbook playbook.yml --ask-vault-pass --check --diff          # must re
 
 ## 5. First deploy
 
-1. Build the Postgres image: run the workflow "Postgres backup image" with tag `18-pgbackrest-1`, record the
+1. Build the Postgres image: run the workflow "Postgres backup image" with an unused tag `18-pgbackrest-<n>` (never reuse one; the default is `-2`, do not use `-1`), record the
    printed digest and `pgbackrest version` in docs/deploy/image-digests.md.
 2. Rehearse with the staging CA first: `acme_ca_server` = staging URL, `acme_storage_file: acme-staging.json`,
    `ansible-playbook playbook.yml --tags app`. The smoke test then runs with `SMOKE_INSECURE=1` automatically.
