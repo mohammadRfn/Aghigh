@@ -89,6 +89,7 @@ services:
       # Read by the Go templates in docker/traefik/prod/dynamic/routers.yml. A real domain is required: Let's Encrypt
       # does not issue certificates for a bare IP address.
       APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+      FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-}
       HORIZON_ADMIN_TOKEN: ${HORIZON_ADMIN_TOKEN:-}
     volumes: !override
       - ./docker/traefik/prod/dynamic:/etc/traefik/dynamic:ro

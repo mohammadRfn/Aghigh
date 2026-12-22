@@ -35,6 +35,15 @@ http:
       service: app
       priority: 1
       middlewares: [edge-request, edge-headers]
+    # Web frontend (separate container named "web" on the edge network). Present only when FRONTEND_DOMAIN is set.
+    # {{ if env "FRONTEND_DOMAIN" }}
+    web:
+      rule: 'Host(`{{ env "FRONTEND_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: web
+      priority: 100
+      middlewares: [edge-request, edge-headers]
+    # {{ end }}
     # admin entrypoint (127.0.0.1:8081 on the host): ONLY the Horizon dashboard and its API.
     horizon-admin:
       rule: 'PathPrefix(`/horizon`) || PathPrefix(`/vendor/horizon`)'
@@ -42,6 +51,14 @@ http:
       service: app
       priority: 10
       middlewares: [admin-token]
+
+  # {{ if env "FRONTEND_DOMAIN" }}
+  services:
+    web:
+      loadBalancer:
+        servers:
+          - url: "http://web:8080"
+  # {{ end }}
 
   middlewares:
     deny-all:
