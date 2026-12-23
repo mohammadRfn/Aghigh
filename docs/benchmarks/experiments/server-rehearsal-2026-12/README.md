@@ -112,6 +112,9 @@ Login failed on the server with "Authentication is temporarily unavailable" (req
 | Workflow run | Commit | Event | Result |
 |---|---|---|---|
 | 51179684693 | 8bab2cd | manual run, Traefik recreated and certificate changed | succeeded, but the probe recorded 1106 failures in 1192 requests |
-| 51302914267 | d0346b5 | deploy without infrastructure recreation | succeeded; request count not recorded |
+| 51302914267 | d0346b5 | deploy without infrastructure recreation | succeeded; 1092 requests in 186 s, 0 failed |
+| 51458476011 | 5ec5f4a | deploy while the lobby was in use | succeeded; 1192 requests in 203 s, 0 failed |
 
 Run 51179684693 is **not** zero-downtime evidence. The failures were not broken down by cause.
+
+During run 51458476011 the author sent lobby messages by hand from two accounts and all of them arrived. The number of messages, their timing against the Reverb roll and whether the clients reconnected were not recorded, so this does not show WebSocket reconnection. The support chat was not tested during a deploy.
