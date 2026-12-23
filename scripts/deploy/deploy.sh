@@ -137,6 +137,13 @@ migrate() {
   dc --profile tools run --rm --no-deps migrate
 }
 
+# Login compares against a dummy Argon2id hash kept next to the JWT keys (Accounts::login) and answers 503
+# without it. Ansible only creates the directory, so create the file once, in a one-off container (rw mount).
+ensure_dummy_hash() {
+  dc --profile tools run --rm --no-deps -v "$SHARED_DIR/jwt:/app/storage/jwt" migrate \
+    sh -c '[ -s storage/jwt/dummy.hash ] || php artisan identity:jwt-keys --refresh-dummy'
+}
+
 update_horizon() {
   local cid image
   image="$(app_image_repo):$SHA"
@@ -209,6 +216,7 @@ release() {
   else
     log "==> migrations skipped ($MODE)"
   fi
+  step "login dummy hash" ensure_dummy_hash || return 1
   start_sampler
   step "horizon" update_horizon || return 1
   step "scheduler" update_scheduler || return 1
