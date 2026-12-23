@@ -32,9 +32,10 @@ The runner also probes HTTP during the whole deploy. A failed probe fails the wo
 | 51024496085 | rolling deploy | 895 / 0 |
 | 51027741008 | smoke test failed on purpose, automatic rollback | 1674 / 0 |
 | 51179684693 | manual run, Traefik recreated and certificate changed | 1192 / 1106 (not zero-downtime) |
-| 51302914267 | rolling deploy | passed (request count not recorded) |
+| 51302914267 | rolling deploy | 1092 / 0 |
+| 51458476011 | rolling deploy, lobby in use | 1192 / 0 |
 
-**Scope of the claim:** tested on one VPS with one `app` and one `reverb` replica. The probe is HTTP only (`/up` and the catalog) at a light load of about 6 requests/s. Not tested: WebSocket reconnection during a deploy, rollback after a failed migration or healthcheck, infrastructure changes without downtime, backup and restore, capacity.
+**Scope of the claim:** tested on one VPS with one `app` and one `reverb` replica. The probe is HTTP only (`/up` and the catalog) at a light load of about 6 requests/s. During run 51458476011 lobby messages sent by hand from two accounts all arrived; client reconnection was not recorded. Not tested: support chat during a deploy, rollback after a failed migration or healthcheck, infrastructure changes without downtime, backup and restore, capacity.
 
 Details: [server rehearsal report](docs/benchmarks/experiments/server-rehearsal-2026-12/README.md).
 
