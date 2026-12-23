@@ -95,3 +95,23 @@ Disk used was about 5.8 GB.
 
 `raw/` holds the probe summaries, the deploy step lines, `releases.log` and the connection samples. Workflow run
 logs on GitHub expire.
+
+## Addendum: production certificate, web client and login fix (after the rehearsal)
+
+The sections above describe the rehearsal as run on 2026-12-21 and 2026-12-22. The same server was used afterwards.
+
+- TLS: a Let's Encrypt **production** certificate now serves `raufian.ir` and `api.raufian.ir`.
+- Web client: [Aghigh-frontend](https://github.com/mohammadRfn/Aghigh-frontend) 089a54a runs as a manually started container (`aghigh-web`) on the edge network. It has **no deploy pipeline**, so nothing in this report covers deploying it.
+
+### Login answered 503
+
+Login failed on the server with "Authentication is temporarily unavailable" (request id `2402fbf0-a534-4dbb-b447-8fdddd8d52b6`). Login needs `jwt/dummy.hash`, and nothing on the server created it. Neither the probe nor the smoke test attempts a login, so the deploys passed. Fixed in #87: `deploy.sh` now creates the file if it is missing. The author then logged in, created a category and a product, and used the lobby and chat by hand.
+
+### Later runs
+
+| Workflow run | Commit | Event | Result |
+|---|---|---|---|
+| 51179684693 | 8bab2cd | manual run, Traefik recreated and certificate changed | succeeded, but the probe recorded 1106 failures in 1192 requests |
+| 51302914267 | d0346b5 | deploy without infrastructure recreation | succeeded; request count not recorded |
+
+Run 51179684693 is **not** zero-downtime evidence. The failures were not broken down by cause.

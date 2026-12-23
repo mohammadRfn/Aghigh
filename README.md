@@ -2,6 +2,42 @@
 
 Modular Laravel 13 e-commerce API (Shared, Identity, Catalog, Inventory, Ordering, Payment, Chat, Notification, Ticketing) built to be load-tested: race-safe stock reservation, idempotent orders, rate limiting, live support chat over WebSocket, and measured before/after results. See the [project overview](docs/overview.md); the web client is the separate repository [Aghigh-frontend](https://github.com/mohammadRfn/Aghigh-frontend).
 
+## Deployment
+
+A merge to `main` deploys to a single VPS once CI passes: rolling restarts behind Traefik, with automatic rollback to the previous release if a server-side step fails after the image pull.
+
+```mermaid
+flowchart TD
+  merge["merge to main"] --> ci["CI passes"]
+  ci --> build["build and push image, tag = git SHA"]
+  build --> guard["over SSH: environment and infrastructure drift checks"]
+  guard --> migrate["expand-only migrations"]
+  migrate --> workers["restart Horizon and scheduler"]
+  workers --> roll["roll app, then reverb"]
+  roll --> smoke["smoke test"]
+  smoke --> live["release recorded"]
+  guard -. failure .-> back["roll back to the previous SHA, no migrate:rollback"]
+  migrate -. failure .-> back
+  workers -. failure .-> back
+  roll -. failure .-> back
+  smoke -. failure .-> back
+```
+
+The runner also probes HTTP during the whole deploy. A failed probe fails the workflow but does not roll back.
+
+| Run | Event | Runner probe: requests / failed |
+|---|---|---|
+| 50896758375 | rolling deploy | 1105 / 0 |
+| 50898392385 | manual rollback | 1138 / 0 |
+| 51024496085 | rolling deploy | 895 / 0 |
+| 51027741008 | smoke test failed on purpose, automatic rollback | 1674 / 0 |
+| 51179684693 | manual run, Traefik recreated and certificate changed | 1192 / 1106 (not zero-downtime) |
+| 51302914267 | rolling deploy | passed (request count not recorded) |
+
+**Scope of the claim:** tested on one VPS with one `app` and one `reverb` replica. The probe is HTTP only (`/up` and the catalog) at a light load of about 6 requests/s. Not tested: WebSocket reconnection during a deploy, rollback after a failed migration or healthcheck, infrastructure changes without downtime, backup and restore, capacity.
+
+Details: [server rehearsal report](docs/benchmarks/experiments/server-rehearsal-2026-12/README.md).
+
 ## Architecture
 
 ```mermaid
